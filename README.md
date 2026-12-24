@@ -1,19 +1,26 @@
-# RISC-V 流水线处理器与逻辑内建自测试
+# RISC-V 处理器设计与验证
 
-**[七级 CPU 源码](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) · [LBIST 实验手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/README.md) · [自动验证记录](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51568675272) · [六级竞赛版设计报告](docs/design_report.pdf)**
+**全国大学生集成电路创新创业大赛（集创赛） · 叩持电子 SoC 赛道 · 省级二等奖**
 
-这个项目从一颗带动态分支预测的六级 RISC-V 处理器开始。后续版本将取指拆成两级，在执行级加入逻辑内建自测试（LBIST）。程序可以用一条指令启动自测，再从通用寄存器读出故障标志、测试周期数和乘法器签名。
+[六级竞赛版 RTL](rtl/riscv.v) · [设计报告](docs/design_report.pdf) · [七级重构版 RTL](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/riscv7_lbist.v) · [自测实验手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/README.md) · [自动验证记录](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51568675272)
 
-| 版本 | 设计重点 | 验证结果 |
+集创赛期间，我带队设计了一颗六级流水线 RV32I 处理器，参与 Verilog RTL 编写、Design Compiler 逻辑综合和 Innovus 物理设计。竞赛版保留在 `main` 分支，采用两级访存、动态分支预测和数据前递，使用 65 nm 工艺库完成综合。
+
+## 从六级到七级，改了什么？
+
+赛后，我和队友把取指拆成两级。七级版还集成了我在集成电路测试课程中做的逻辑内建自测试（LBIST）实验，可以在同一颗核上比较不同测试序列的故障检出能力。[重构分支](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist)保留了原版对照测试。
+
+| 设计问题 | 改动 | 验证结果 |
 |---|---|---|
-| [七级自测版](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) | 分级取指、共享乘法器与 ALU、多目标选种和签名压缩 | 双种子模式用 **28 个自测周期** 检出 **128/128** 个乘法器部分积固定故障 |
-| [六级竞赛版](rtl/riscv.v) · 当前分支 `main` | 两级访存、动态分支预测、数据前递、65 nm 综合与物理设计 | Design Compiler 综合时钟约束为 **5.75 ns**（约 **174 MHz**） |
+| 拆分取指后，指令与预测信息如何对齐？ | IF1 一起寄存 PC、预测方向和目标地址，IF2 按寄存的地址读取指令 | 同一段程序的 **382 次寄存器写回**逐项一致，最后一次写回从第 577 拍移至第 581 拍 |
+| 自测指令与分支误预测同时出现时，谁优先？ | 执行级先处理误预测，冲刷错误路径的自测指令。有效自测期间暂停前端，允许较早的指令完成写回 | 整核仿真覆盖误预测冲刷、连续自测、复位中断和恢复执行 |
+| 测试时间固定时，怎样减少签名压缩导致的漏检？ | 保持 4 位签名寄存器和 48 拍自测时间，调整四个种子的顺序 | 8 × 8 乘法器部分积固定故障检出数从 **125/128 提升至 128/128** |
 
-两个版本运行[同一段 37 字机器码](sim/test_program.hex)时，**382 次寄存器写回**的顺序、目标寄存器和数据逐项一致。七级版已通过 RTL 仿真和 Yosys 通用综合，65 nm 时序数据仅对应六级竞赛版。
+七级版已通过 RTL 仿真和 Yosys 通用综合。下文的 65 nm 综合约束与物理设计资料对应六级竞赛版。
 
 ## 多一级取指的代价
 
-[同程序对照测试](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/tb_legacy.sv)从复位释放后开始计时，记录最后一次有效寄存器写回对应的周期。两个版本都执行了 181 条条件分支，均误预测 3 次。七级版多用 4 拍，与取指多一级、3 次误预测需要重新取指的情况相符。这个差值适用于本段程序。比较实际运行时间还需要两个版本在相同工艺下的时钟周期。
+[同程序对照测试](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/tb_legacy.sv)从复位释放后开始计时，两个版本均运行[同一段 37 字机器码](sim/test_program.hex)，记录最后一次有效寄存器写回对应的周期。两个版本都执行了 181 条条件分支，均误预测 3 次。七级版多用 4 拍，与取指多一级、3 次误预测需要重新取指的情况相符。这个差值适用于本段程序。比较实际运行时间还需要两个版本在相同工艺下的时钟周期。
 
 | RTL 版本 | 最后写回所在周期 | 有效写回次数 | 条件分支误预测 |
 |---|---:|---:|---:|
