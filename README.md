@@ -1,6 +1,6 @@
 # RISC-V 流水线处理器与逻辑内建自测试
 
-**[七级 CPU 源码](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) · [LBIST 实验手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/README.md) · [自动验证记录](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51501154298) · [六级竞赛版设计报告](docs/design_report.pdf)**
+**[七级 CPU 源码](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) · [LBIST 实验手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/README.md) · [自动验证记录](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51568675272) · [六级竞赛版设计报告](docs/design_report.pdf)**
 
 这个项目从一颗带动态分支预测的六级 RISC-V 处理器开始。后续版本将取指拆成两级，在执行级加入逻辑内建自测试（LBIST）。程序可以用一条指令启动自测，再从通用寄存器读出故障标志、测试周期数和乘法器签名。
 
@@ -10,6 +10,28 @@
 | [六级竞赛版](rtl/riscv.v) · 当前分支 `main` | 两级访存、动态分支预测、数据前递、65 nm 综合与物理设计 | Design Compiler 综合时钟约束为 **5.75 ns**（约 **174 MHz**） |
 
 两个版本运行[同一段 37 字机器码](sim/test_program.hex)时，**382 次寄存器写回**的顺序、目标寄存器和数据逐项一致。七级版已通过 RTL 仿真和 Yosys 通用综合，65 nm 时序数据仅对应六级竞赛版。
+
+## 多一级取指的代价
+
+[同程序对照测试](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/tb_legacy.sv)从复位释放后开始计时，记录最后一次有效寄存器写回对应的周期。两个版本都执行了 181 条条件分支，均误预测 3 次。七级版多用 4 拍，与取指多一级、3 次误预测需要重新取指的情况相符。这个差值适用于本段程序。比较实际运行时间还需要两个版本在相同工艺下的时钟周期。
+
+| RTL 版本 | 最后写回所在周期 | 有效写回次数 | 条件分支误预测 |
+|---|---:|---:|---:|
+| 六级 | 577 | 382 | 3 / 181 |
+| 七级 | 581 | 382 | 3 / 181 |
+
+### 换预测器能减少多少次误判？
+
+[方向回放脚本](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/codex/rv32i-seven-stage-lbist/lbist/branch_replay.py)逐条读取分支地址与实际方向，先预测，再更新。下表列出误判次数。第一行来自 RTL，其余三行是合成序列。三种动态策略各用 8 个表项，gshare 引入 3 位全局历史。
+
+| 序列 | 分支数 | 恒预测不跳转 | 1 位 | 2 位饱和计数 | gshare |
+|---|---:|---:|---:|---:|---:|
+| 原程序 | 181 | 180 | 3 | 3 | 5 |
+| 每 8 次退出一次循环 | 256 | 224 | 64 | 33 | 38 |
+| 同一地址交替跳转 | 256 | 128 | 255 | 128 | 2 |
+| 两个分支争用同一表项 | 256 | 128 | 255 | 128 | 2 |
+
+在循环出口，1 位表会记住刚发生的退出，下一轮第一次跳转又会误判。2 位计数器能保留此前连续跳转的影响。原程序中两者同为 3 次误判。硬件保留 1 位预测，其余结果来自离线回放，未模拟目标地址缓存、推测更新或时序开销。
 
 ## 七级自测版
 
