@@ -2,36 +2,42 @@
 
 **第十届全国大学生集成电路创新创业大赛 · 叩持电子 SoC 赛道 · 省级二等奖**
 
-[六级 RTL](rtl/riscv.v) · [七级 RTL](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/c9be1428dd134943a9cd660adfced347394c6852/lbist/riscv7_lbist.v) · [开发指南](docs/development.md) · [回归与综合](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51662023178) · [决赛报告](docs/RV32I-design.docx) · [答辩 PPT](docs/project_presentation.pptx)
+[六级 RTL](rtl/riscv.v) · [七级 RTL](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/riscv7_lbist.v) · [开发指南](docs/development.md) · [回归与综合](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51741509353) · [决赛报告](docs/RV32I-design.docx) · [答辩 PPT](docs/project_presentation.pptx)
 
-六级竞赛版通过两级访存、动态分支预测和前递处理流水线冒险。赛后重构版把取指拆成两级，增加乘法和逻辑内建自测试（LBIST）指令。最新控制器在捕获乘积时预装下一组种子，每拍移入两位，**四种子自测从 48 拍降至 28 拍**。
+六级竞赛版通过两级访存、动态分支预测和前递处理流水线冒险。赛后重构版把取指拆成两级，增加乘法和逻辑内建自测试（LBIST）指令。新控制器让种子装载、乘积捕获和上一组响应压缩并行执行。**四种子自测从 28 拍降至 12 拍**，模式 C 在两种签名宽度下均检出 128/128 个乘法器部分积固定故障。
 
-![六级竞赛版流水线](assets/pipeline_arch.png)
+![七级 CPU 的预测、前递和自测互锁](assets/pipeline.svg)
+
+**图 1 · 七级流水线。** 橙色虚线标出分支纠错和暂停路径，蓝线标出前递与写回。EX 发现误预测时，优先冲刷错误路径上的自测请求。进入自测后，前端暂停，已进入后级的指令仍可写回。[六级原图](assets/pipeline_arch.png) · [可编辑矢量图与绘图源码](docs/development.md#figures)
 
 ## 从哪里开始
 
 | 目标 | 入口 | 看什么 |
 |---|---|---|
 | 读竞赛设计 | [控制单元](rtl/ControlUnit.v) · [技术报告 PDF](docs/design_report.pdf) | 按命题给定的模块与接口实现 RV32I 子集。报告 §3.1 列出 16 条核心指令及 4 条扩展立即数指令 |
-| 复现七级自测 | [七级分支](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) · [指令手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/c9be1428dd134943a9cd660adfced347394c6852/lbist/README.md) | 4 位和 16 位签名、故障注入、写回和恢复执行 |
+| 复现七级自测 | [七级分支](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/tree/codex/rv32i-seven-stage-lbist) · [指令手册](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/README.md) | 4 位和 16 位签名、故障注入、写回和恢复执行 |
 | 了解 ASIC 流程 | [仿真说明](docs/simulation_notes.docx) · [DC 脚本](synth/dc_synth.tcl) | 六级版 VCS、Verdi、Design Compiler 与 Innovus 流程 |
 
-## 七级重构 · 每拍移两位
+## 七级重构 · 每拍处理一组种子
 
-![七级自测数据通路](assets/lbist.svg)
+一条 `LBIST` 指令复用 EX 中的 8 × 8 无符号乘法器和 32 位 ALU。旧控制器每组需要 4 拍移位和 1 拍捕获。新版把种子的两个字节直接送入乘法器，每拍捕获一个新乘积，同时把**前一拍**的乘积压缩到签名寄存器中。最后 8 拍逐位移出末组乘积，并行检查 ALU 的 8 种操作。
 
-[自测控制器](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/c9be1428dd134943a9cd660adfced347394c6852/lbist/lbist_core.sv)在一拍内按顺序执行两次签名更新。第二次更新取第一次计算出的反馈位。[软件参考模型](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/c9be1428dd134943a9cd660adfced347394c6852/lbist/model.py)仍逐位计算，用来检查位序和反馈逻辑。每组种子需要 4 拍移位与 1 拍捕获，最后 8 拍同时完成乘积移出和 ALU 测试。
+![共享执行硬件与模式 C 逐拍调度](assets/lbist.svg)
 
-| 测试序列 | 原忙周期 | 新忙周期 | 降幅 | 4 位 MISR 检出 | 16 位 MISR 检出 |
+**图 2 · 执行级自测与逐拍调度。** P0 至 P3 对应模式 C 的四个乘积。第 4 拍捕获 P3 并压缩 P2。第 5 至 12 拍，乘法器签名每拍接收 P3 的高、低字节各一位。ALU 的签名单独计算。
+
+| 模式 | 双位移位 | 并行压缩 | 忙周期降幅 | 4 位 MISR 检出 | 16 位 MISR 检出 |
 |---|---:|---:|---:|---:|---:|
-| A · 64 组独热输入 | 648 | 328 | 49.4% | 124/128 | 128/128 |
-| B · 4 组种子 | 48 | 28 | 41.7% | 125/128 | 128/128 |
-| C · 重排 B | 48 | **28** | **41.7%** | **128/128** | **128/128** |
-| D · FFFF、0001 | 28 | **18** | **35.7%** | **128/128** | **128/128** |
+| A · 64 组独热输入 | 328 | 72 | 78.0% | 124/128 | 128/128 |
+| B · 4 组种子 | 28 | 12 | 57.1% | 125/128 | 128/128 |
+| C · 重排 B | 28 | **12** | **57.1%** | **128/128** | **128/128** |
+| D · FFFF、0001 | 18 | **10** | **44.4%** | **128/128** | **128/128** |
 
-[历史周期](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/bab1e97414c20d4e8f185b9e2bd4e7734b9e57e0/lbist/README.md)与[双位移位回归](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51662023178/job/159693335217)均按自测控制器忙周期统计，取指、发起与写回另计。B 与 C 只改变种子顺序，4 位签名多检出 3 个故障。D 用两个种子分别将 64 个部分积同时置一和置零。
+[双位移位回归](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51662023178/job/159693335217)与[并行压缩回归](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/actions/runs/51741509353/job/159953259577)均统计自测忙周期，取指、发起与写回另计。B 与 C 只改变种子顺序，4 位签名多检出 3 个故障。D 用两个种子分别将 64 个部分积同时置一和置零。
 
-[整核测试](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/c9be1428dd134943a9cd660adfced347394c6852/lbist/tb_cpu.sv)穷举 65,536 组无符号乘法，另在两种签名宽度下分别检查 128 个乘法器部分积固定故障和 64 个 ALU 输出采样点固定故障。模式 C 的 ALU 检出数为 **64/64**。流水线回归覆盖复位、前递、误预测冲刷、连续自测与恢复执行。默认 16 位配置通过 Yosys 通用综合和结构检查。
+[并行压缩器](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/lbist_core.sv)用归约异或树实现 8 步反馈。Yosys 对任意初始签名和 16 位响应核对[逐位参考逻辑](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/check_fold.sv)，4 位、16 位两种配置均通过。[软件参考](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/model.py)独立计算故障注入后的期望签名。
+
+[整核测试](https://github.com/zhx-997/a-6-stage-pipeline-65nm-process-implementation-CPU/blob/2c067f5883b0c52a1d6c4a58bbd1e134c35f2471/lbist/tb_cpu.sv)穷举 65,536 组无符号乘法，另在两种签名宽度下分别检查 128 个乘法器部分积固定故障和 64 个 ALU 输出采样点固定故障。模式 C 的 ALU 检出数为 **64/64**。流水线回归覆盖复位、前递、误预测冲刷、连续自测与恢复执行。默认 16 位配置通过 Yosys 通用综合和结构检查。
 
 ```bash
 git clone --single-branch --branch codex/rv32i-seven-stage-lbist \
@@ -66,7 +72,7 @@ IF1 一起寄存 PC、预测方向和目标地址，IF2 按寄存地址读指令
 
 ## 六级竞赛版
 
-`IF → ID → EX → MEM1 → MEM2 → WB`
+![六级竞赛版原始架构](assets/pipeline_arch.png)
 
 六级版将访存拆成两级。顶层 [riscv.v](rtl/riscv.v) 连接数据通路和[控制单元](rtl/ControlUnit.v)，[单文件版本](legacy/riscv_singlefile.v) 供对照阅读。
 

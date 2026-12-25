@@ -1,0 +1,25 @@
+PASS parallel = serial for all W=4 signatures and products
+PASS W=          4 unsigned products 65536/65536
+PASS reset, dependencies, branch flush, consecutive LBIST, resume
+LBIST_BENCH W=4 mode=0 busy=72 sig=000e alu=dc7f
+PASS W=          4 mode=          0 multiplier detected         124/128
+LBIST_BENCH W=4 mode=1 busy=12 sig=0007 alu=dc7f
+PASS W=          4 mode=          1 multiplier detected         125/128
+LBIST_BENCH W=4 mode=2 busy=12 sig=0004 alu=dc7f
+PASS W=          4 mode=          2 multiplier detected         128/128
+LBIST_BENCH W=4 mode=3 busy=10 sig=0006 alu=dc7f
+PASS W=          4 mode=          3 multiplier detected         128/128
+PASS W=          4 EX ALU response detected          64/64
+PASS parallel = serial for all W=16 signatures and products
+PASS W=         16 unsigned products 65536/65536
+PASS reset, dependencies, branch flush, consecutive LBIST, resume
+LBIST_BENCH W=16 mode=0 busy=72 sig=685a alu=dc7f
+PASS W=         16 mode=          0 multiplier detected         128/128
+LBIST_BENCH W=16 mode=1 busy=12 sig=707d alu=dc7f
+PASS W=         16 mode=          1 multiplier detected         128/128
+LBIST_BENCH W=16 mode=2 busy=12 sig=2f2c alu=dc7f
+PASS W=         16 mode=          2 multiplier detected         128/128
+LBIST_BENCH W=16 mode=3 busy=10 sig=efb6 alu=dc7f
+PASS W=         16 mode=          3 multiplier detected         128/128
+PASS W=         16 EX ALU response detected          64/64
+PASS generic synthesis and structural checks
