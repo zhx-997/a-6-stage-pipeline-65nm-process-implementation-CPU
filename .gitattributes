@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.mk text eol=lf
+*.tcl text eol=lf
+*.sdc text eol=lf
+*.sv text eol=lf
+*.py text eol=lf
+legacy/riscv_singlefile.v text eol=crlf

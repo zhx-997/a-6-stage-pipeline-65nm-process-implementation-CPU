@@ -1,4 +1,8 @@
 # Simulation / synthesis artifacts
+/build/
+__pycache__/
+*.vcd
+*.vvp
 simv
 simv.daidir
 csrc

@@ -1,5 +1,3 @@
-// C:\Users\zhx de pc\Desktop\CPU117\.release\rtl\MUX_2to1_A.v
-//
 // Module `MUX_2to1_A` of the 6-stage pipelined RISC-V RV32I CPU.
 // Split from the original single-file riscv.v; logic unchanged.
 //
