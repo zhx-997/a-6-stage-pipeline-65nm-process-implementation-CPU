@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1pt,y=1pt,semithick,
+  blk/.style={draw,fill=white,outer sep=0pt,align=center,minimum height=34pt,inner sep=3pt},
+  reg/.style={draw,fill=black!5,outer sep=0pt,minimum height=50pt,minimum width=9pt,inner sep=0pt},
+  flow/.style={-{Stealth[length=3.8pt]},line width=.55pt},
+  every node/.style={font=\fontsize{11.5}{13}\selectfont}]
+  \node[blk,minimum width=75pt] (dm) at (40,0) {DM\\(Word 20)};
+  \node[reg,label=above:{M1/M2}] (q) at (113,0) {};
+  \node[blk,minimum width=76pt] (mux) at (184,0) {MEM2\\(LMD Select)};
+  \node[reg,label=above:{M2/WB}] (w) at (320,0) {};
+  \node[blk,minimum width=73pt] (wb) at (400,0) {WB\\($x_{28}\gets171$)};
+  \draw[flow] (dm)--(q);
+  \draw[flow] (q)--(mux);
+  \draw[flow] (mux)--node[above] {\ttfamily m2\_value} (w);
+  \draw[flow] (w)--(wb);
+  \node[blk,minimum width=76pt] (cmp) at (184,-85) {EX\\(BEQ)};
+  \node[blk,minimum width=75pt] (rf) at (40,-85) {RF\\($x_{27}=171$)};
+  \node[blk,minimum width=90pt] (pc) at (396,-85) {PC\\(\texttt{0x2094})};
+  \draw[flow] (rf)--node[above] {$a=171$} (cmp);
+  \draw[flow] (cmp)--node[above] {\texttt{redirect} $=1$} (pc);
+  \fill (265,0) circle(1.65pt);
+  \draw[flow,red,dash pattern=on 3pt off 2pt,line width=.8pt] (265,0)--(265,-46)
+      -| node[pos=.25,above,red] {$b=171$} (cmp.north);
+  \node[below] at (40,-21) {\itshape Cycle 579};
+  \node[below] at (400,-21) {\itshape Cycle 581};
+  \node[below] at (184,-106) {\itshape Cycle 580};
+\end{tikzpicture}

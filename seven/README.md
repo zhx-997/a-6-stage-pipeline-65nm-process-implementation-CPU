@@ -1,12 +1,14 @@
 # 七级流水线的设计与仿真
 
-[下载七级技术文档（Word）](../docs/CPU117-seven-stage.docx)　[处理器核](rtl/riscv7.sv)　[波形生成脚本](figures/draw.py)
+[技术文档（Word）](../docs/CPU117-seven-stage.docx)　[报告 LaTeX 源稿](../docs/CPU117-seven-stage.tex)　[总图 TikZ 源文件](figures/tex/pipeline.tex)　[处理器核](rtl/riscv7.sv)
 
 如果你已经看过[六级版的总体结构](../README.md)，再来看七级，我建议先把两份代码里的取指部分找出来。六级要看 [PC](../rtl/PC.v)、[IM](../rtl/IM.v) 和 [IR](../rtl/IR.v) 三个模块。七级要看 [riscv7](rtl/riscv7.sv) 里的 `pc`、`f_pc`、`d_pc`，还得看一下[仿真顶层](sim/riscv.sv)里的 `IM7`。只看核心的代码，很容易漏掉存储器本身也占了一拍。
 
-![CPU117 七级流水线，含取指、译码、执行、访存、写回和前递](figures/pipeline.svg)
+![CPU117 七级流水线，六道级间寄存器和从 WB 返回 RF 的写回通路](figures/pipeline.svg)
 
-横着看中间一排，可以跟踪同一条指令。顺着下面的回路看，可以找到前后两条指令之间的关系。比如 MEM2 读到的数据，一路往右送到 WB，另一路沿绿色连线直接回到 EX。后面那条指令能不能早一拍用到这个数，关键就在这里。
+图中六个窄矩形表示级间寄存器。沿着实线从左往右看，先发出取指请求，再接收指令，后面依次是译码、执行、两级访存和写回。M1 和 M2 分别对应 RTL 里的 MEM1 和 MEM2。最后从 WB 返回 RF 的红色虚线是写回数据通路。
+
+图里把 IM 和 DM 也画了出来，方便对照指令执行过程。两块存储器接在处理器核外面。真正综合时，`riscv7` 的边界就划在它们的读写端口上。
 
 ## 1. 取指拆开以后，指令和地址怎么对上
 
@@ -22,7 +24,7 @@
 
 在第 1 列找到 `f_pc=2000` 和 `im_data=07B06B93`，再到第 2 列看 `d_pc` 和 `insn`。这一对数一起往后走了一拍。到第 6 拍，写回端出现寄存器号 23 和数据 123。
 
-以下波形由 Icarus Verilog 输出的 VCD 生成。每列对应一个周期，列中点是测试台的采样时刻。短横线表示按该行的使能条件省略了这一拍的值，实际总线仍可能保留旧数据。各组测试都从本次复位释放后开始计数。
+波形取自 Icarus Verilog 的 VCD 记录。每列是 12.50 ns，列中点的下降沿是采样时刻，红色虚线框标出正文所说的那一拍。PC 和指令字用十六进制，寄存器号、存储器字下标和运算数据用十进制。短横线表示按该行使能条件省略了这一拍的值，实际总线上仍可能保留旧数据。各组测试都从最后一次解除复位后计数。
 
 ### 七级分别看哪些信号
 
@@ -100,6 +102,8 @@ sw   x2, 12(x0)
 赛题程序的最后两条有效指令是 `0x2080` 的 `lw x28, 4(x29)` 和 `0x2084` 的 `beq x27, x28, +16`。前面已经把 171 存进了字节地址 80，也就是数据存储器的第 20 号字。
 
 ![第 579 拍发起读请求，返回值在第 580 拍参加比较，在第 581 拍写回](figures/load-path.svg)
+
+先从上图的 DM 沿实线走到 MEM2。此处读出的 171 送往 M2/WB，过一个上升沿才能在 WB 看见。再从分叉点沿红色虚线往下看，这一路直接接到 EX 的 b 端。对于紧跟在后面的 `beq`，这就省下了等写回的一拍。
 
 ![第 578 至 583 拍的 RTL 实测波形，保留了无效期间的 x_pc 以便对照](figures/load-branch.svg)
 
@@ -216,7 +220,7 @@ Yosys 和 ABC 读入 [rtl](rtl) 目录里的五个文件，把 `riscv7` 映射�
 
 ![从最终 GDS 的单元边界提取的布局，显示非填充单元位置和分类面积](figures/placement.svg)
 
-左图按最终 GDS 里的位置画了这 10,911 个单元。灰白区域可能有填充单元或走线。右边的面积是按每个实例的放置边界加起来的，合计 115,445.7 µm²，取整就是下表里 OpenROAD 报告的面积。
+左图按最终 GDS 的位置和方向画出 10,911 个非填充单元。深灰色表示时序单元，浅灰色表示组合逻辑、缓冲器、接触单元和天线保护单元。图中省略了填充单元、走线和过孔。右表按实例放置边界统计的面积合计为 115,445.7 µm²，取整就是下表中 OpenROAD 给出的面积。
 
 | [物理实现结果](results/metrics.json) | 数值 |
 |---|---:|
@@ -236,7 +240,7 @@ Kepler Formal 分别检查了时序修复前后的网表、综合与最终布线
 
 ![按同一单元的供电端和地端电压配对得到的静态压降分布](figures/supply.svg)
 
-图里每个小格取这个区域内单元压降的最大值。先按实例名把电源端和地端配对，算出每个单元实际得到的电压，再从 1.80 V 里减去这个数。最大压降是 333 µV，对应的有效供电是 1.799667 V。直接拿整张图最低的 VDD 减去最高的 VSS，两个点可能落在不同的单元上。
+图里每个小格取这个区域内单元压降的最大值，颜色越深，压降越大。先按实例名把电源端和地端配对，算出每个单元实际得到的电压，再从 1.80 V 里减去这个数。红圈处最大压降为 333 µV，对应的有效供电是 1.799667 V。直接拿整张图最低的 VDD 减去最高的 VSS，两个点可能落在不同的单元上。
 
 ### 复现物理实现
 
@@ -256,18 +260,39 @@ bash seven/flow/postroute.sh
 
 本次使用 Icarus Verilog 13、Unicorn 2.1.4、riscv-model 0.6.6、Yosys 0.56 和 0.68+post、OpenROAD 26Q4-3723-ge545fa7c8a、KLayout 0.30.14。上述时序、功耗和版图检查结果适用于这次使用的工艺角、接口预算和平台规则集。
 
-### 从仿真和版图重新生成插图
+### 编译 LaTeX 稿件和插图
 
-在仓库根目录先运行 `python3 seven/test/run.py`。下面的[绘图脚本](figures/draw.py)用同一份测试台重放四组程序，读取各自的 VCD，输出 SVG。每一组都从最后一次解除复位后开始计数。绘图前会核对关键拍的地址、数据和控制信号。
+只改架构总图时，下载 [pipeline.tex](figures/tex/pipeline.tex)，在文件所在目录执行 `pdflatex pipeline.tex` 即可。图里的框、箭头、寄存器和文字都在这一个文件里。
+
+编译整篇文档时，使用带 CTeX、TikZ、pgfplotstable、standalone 和 mathptmx 的 TeX 环境。所有采样记录和版图坐标都在 [data](figures/data) 里，不必重新做芯片布局布线。先在仓库根目录执行下列命令。
 
 ```sh
-python3 -m pip install svgwrite==1.4.3 vcdvcd==2.6.0
+set -e
+python3 -m pip install numpy matplotlib PyMuPDF
+python3 seven/figures/physical.py
+cd seven/figures
+pdflatex -halt-on-error -output-directory=build figures.tex
+python3 export.py
+cd ../../docs
+mkdir -p build
+xelatex -halt-on-error -output-directory=build CPU117-seven-stage.tex
+```
+
+[figures.tex](figures/figures.tex) 统一排版 16 幅图，正文直接引用编译后的矢量图页。[export.py](figures/export.py) 为网页导出 SVG。图中的文字在 TeX 源文件中编辑。
+
+### 从实测结果重新提取数据
+
+若需重新采样，在仓库根目录运行下面的命令。[draw.py](figures/draw.py) 重放四组测试，用 vcdvcd 读取波形并核对信号，再把相同数值持续的区间写入 CSV。时间坐标以半个时钟周期为单位。已有四份 VCD 时，可以直接用 `python3 seven/figures/draw.py --vcd-dir build/waveforms`。
+
+```sh
+python3 -m pip install vcdvcd==2.6.0
+python3 seven/test/run.py
 python3 seven/figures/draw.py
 ```
 
-[物理图脚本](figures/physical.py) 读取七级 GDS 和同次分析导出的 `VDD.csv`、`VSS.csv`。脚本核对 GDS 与 `results/metrics.json` 中的校验值。在含本次物理结果的工程包中执行下面的命令。
+要从归档的物理结果重新提取数据，需要完整工程包中的 GDS 和对应的 VDD、VSS 电压表。[physical.py](figures/physical.py) 会核对 GDS 的 SHA-256、标准单元数量和放置面积，再按实例名配对两份电压表。更新 CSV 后，按上一节重新编译图件和正文。
 
 ```sh
 python3 -m pip install gdstk==1.0.3
-python3 seven/figures/physical.py build/orfs/results/sky130hd/cpu117/base/6_final.gds
+python3 seven/figures/physical.py --gds build/orfs/results/sky130hd/cpu117/base/6_final.gds
 ```

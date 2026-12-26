@@ -1,0 +1,38 @@
+% Compile directly with pdflatex, or include this drawing from figures.tex.
+\ifdefined\CPUfigurebook
+  \let\finishpipeline\relax
+\else
+  \documentclass[tikz,border=5pt]{standalone}
+  \usepackage{mathptmx}
+  \usetikzlibrary{arrows.meta}
+  \pagecolor{white}
+  \def\finishpipeline{\end{document}}
+  \begin{document}
+\fi
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,line width=.62pt,
+  block/.style={draw,fill=white,align=center,minimum height=40pt,inner sep=1pt,outer sep=0pt},
+  pipe/.style={draw,fill=black!5,minimum height=54pt,minimum width=10pt,inner sep=0pt,outer sep=0pt},
+  data/.style={-{Stealth[length=3.6pt,width=2.7pt]},line width=.46pt},
+  every node/.style={font=\fontsize{11.2}{12.5}\selectfont}]
+  \node[block,minimum width=42pt] (pc) at (21,0) {PC\\(IF1)};
+  \node[block,minimum width=44pt] (im) at (102,0) {IM\\(IF2)};
+  \node[block,minimum width=72pt] (rf) at (199,0) {RF\\(Register File)};
+  \draw[fill=white] (273,34) -- (308,9) -- (308,-9) -- (273,-34)
+         -- (273,-6) -- (278,0) -- (273,6) -- cycle;
+  \node at (293,0) {ALU};
+  \node[block,minimum width=44pt] (dm) at (367,0) {DM\\(SRAM)};
+  \node[block,minimum width=72pt] (sel) at (463,0) {MEM2\\(LMD Select)};
+  \node[block,minimum width=56pt] (wb) at (565,0) {WB\\(RF Write)};
+  \foreach \pos/\markname/\id in {61/{IF1/IF2}/a,143/{IF2/ID}/b,254/{ID/EX}/c,326/{EX/M1}/d,408/{M1/M2}/e,518/{M2/WB}/f}{
+      \node[pipe] (\id) at (\pos,0) {};
+      \node[above,inner sep=2pt] at (\pos,28) {\markname};
+  }
+  \foreach \src/\dst in {pc/a,a/im,im/b,b/rf,rf/c,d/dm,dm/e,e/sel,sel/f,f/wb}
+      \draw[data] (\src.east) -- (\dst.west);
+  \draw[data] (c.east) -- (278,0);
+  \draw[data] (308,0) -- (d.west);
+  \draw[data,red,dash pattern=on 2.6pt off 2pt,line width=.65pt]
+      (wb.south) -- (565,-43) -- (199,-43) -- (rf.south);
+  \node[below,red,inner sep=2pt] at (382,-43) {Write Data (WD)};
+\end{tikzpicture}
+\finishpipeline

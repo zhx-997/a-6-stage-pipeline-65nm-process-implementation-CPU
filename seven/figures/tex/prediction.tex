@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1pt,y=1pt,semithick,
+  blk/.style={draw,align=center,outer sep=0pt,inner sep=2pt,minimum height=34pt},
+  reg/.style={draw,fill=black!5,outer sep=0pt,minimum height=45pt,minimum width=9pt,inner sep=0pt},
+  flow/.style={-{Stealth[length=3.8pt]},line width=.55pt},
+  every node/.style={font=\fontsize{11.5}{13}\selectfont}]
+  \node[blk,minimum width=57pt] (pc) at (31,0) {PC\\\texttt{2060}};
+  \node[blk,minimum width=90pt] (btb) at (162,0) {BTB / BHT\\(Entry 0)};
+  \node[reg,label=above:IF1/IF2] (f) at (245,0) {};
+  \node[reg,label=above:IF2/ID] (d) at (311,0) {};
+  \node[reg,label=above:ID/EX] (x) at (377,0) {};
+  \node[blk,minimum width=91pt] (cmp) at (470,0) {EX\\(Next PC)};
+  \draw[flow] (pc)--node[above] {\texttt{[4:2]}} (btb);
+  \draw[flow] (btb)--(f);
+  \draw[flow] (f)--node[below] {\ttfamily f\_pred} (d);
+  \draw[flow] (d)--node[below] {\ttfamily d\_pred} (x);
+  \draw[flow] (x)--(cmp);
+  \node[above] at (402,1) {\texttt{2058}};
+  \node[above] at (470,51) {\texttt{actual} $=$ \texttt{2064}};
+  \draw[flow] (470,50)--node[right] {$x_3=x_5$} (cmp.north);
+  \draw[flow,red,dash pattern=on 3pt off 2pt,line width=.75pt]
+     (470,-17)--(470,-62) -| node[pos=.25,below] {Redirect PC to \texttt{2064}} (pc.south);
+  \draw[flow] (450,-17)--(450,-39) -| node[pos=.25,above] {Update direction bit ($1\to0$)} (btb.south);
+  \node[above] at (162,19) {\itshape Taken};
+\end{tikzpicture}

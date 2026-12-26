@@ -1,0 +1,56 @@
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\fontsize{11.5}{13}\selectfont]
+  \node[inner sep=0pt,anchor=south west] at (0,0) {\includegraphics[width=208pt]{build/cells.pdf}};
+  \draw (0,0) rectangle (208,208);
+  \draw[{Stealth[length=3.6pt]}-{Stealth[length=3.6pt]}] (0,-13)--node[fill=white] {$506.695\,\mu$m} (208,-13);
+  \foreach \x in {0,208}{\draw[thin] (\x,-2)--(\x,-17);}
+  \node[anchor=west] at (232,193) {\textit{riscv7} \quad SKY130HD};
+  \draw[line width=.8pt] (235,173)--(512,173);
+  \node[anchor=west] at (237,158) {Cell type};
+  \node[anchor=east] at (432,158) {Count};
+  \node[anchor=east] at (513,158) {Area ($\mu$m$^2$)};
+  \draw[thin] (235,145)--(512,145);
+  \foreach \y/\shade/\type/\cnt/\area in {128/88/Sequential/{2,178}/{60,042.6},103/47/Logic and buffers/{5,373}/{51,184.1},78/22/Taps and diodes/{3,360}/{4,219.0}}{
+    \fill[black!\shade] (240,\y-4.5) rectangle (249,\y+4.5);
+    \node[anchor=west] at (254,\y) {\type};
+    \node[anchor=east] at (432,\y) {\cnt};
+    \node[anchor=east] at (513,\y) {\area};
+  }
+  \draw[thin] (235,62)--(512,62);
+  \node[anchor=west] at (237,46) {Total (excl. fillers)};
+  \node[anchor=east] at (432,46) {10,911};
+  \node[anchor=east] at (513,46) {115,445.7};
+  \draw[line width=.8pt] (235,31)--(512,31);
+  \node[anchor=west] at (232,9) {Core utilization: 45.75\%};
+\end{tikzpicture}
+
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\fontsize{11.5}{13}\selectfont]
+  \node[inner sep=0pt,anchor=south west] at (0,0) {\includegraphics[width=208pt]{build/drop.pdf}};
+  \draw (0,0) rectangle (208,208);
+  \draw[red,line width=.95pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
+  \foreach \t in {0,100,200,300,400,500}{
+   \draw ({\t/506.695*208},0)--++(0,-3)node[below]{\t};
+   \draw (0,{\t/506.695*208})--++(-3,0)node[left]{\t};
+  }
+  \node at (104,-27) {$x$ ($\mu$m)};
+  \node[rotate=90] at (-37,104) {$y$ ($\mu$m)};
+  \node[anchor=west] at (240,192) {Maximum static voltage drop per bin};
+  \foreach \k in {0,...,119}{
+    \pgfmathtruncatemacro{\shade}{round(100*\k/119)}
+    \fill[black!\shade] (244+2*\k,159) rectangle (246.1+2*\k,169);
+  }
+  \draw (244,159) rectangle (484,169);
+  \foreach \k in {0,...,4}{
+    \pgfmathtruncatemacro{\tick}{90*\k}
+    \draw (244+60*\k,159)--++(0,-3)node[below]{\tick};
+  }
+  \node at (505,164) {$\mu$V};
+  \draw[line width=.8pt] (244,127)--(487,127);
+  \foreach \y/\s/\value in {111/Median/29,89/95th percentile/84,67/Maximum/333}{
+     \node[anchor=west] at (243,\y) {\s};
+     \node[anchor=east] at (488,\y) {\value\,$\mu$V};
+  }
+  \draw[line width=.8pt] (244,51)--(487,51);
+  \draw[red,line width=.9pt] (250,28) circle(4.3pt);
+  \node[anchor=west] at (261,28) {Peak at $(247.48,254.32)\,\mu$m};
+  \node[anchor=west] at (240,5) {Minimum supply: 1.799667 V};
+\end{tikzpicture}

@@ -1,0 +1,54 @@
+% CSV rows describe maximal equal-value intervals measured in half cycles.
+\newcommand{\wavefigure}[5]{%
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,font=\fontsize{10.8}{12}\selectfont]
+  \pgfplotstableread[col sep=comma]{data/#1.csv}\traceTable
+  \pgfplotstablegetrowsof{\traceTable}
+  \pgfmathtruncatemacro{\nlast}{\pgfplotsretval-1}
+  \pgfmathtruncatemacro{\ctlast}{#3-1}
+  \pgfmathsetmacro{\stepwd}{420/(2*#3)}
+  \pgfmathsetmacro{\ybott}{-17*(#5-1)-9}
+  \node[anchor=west] at (-89,18) {\itshape Cycle};
+  \draw[black!65,line width=.4pt] (-89,9)--(420,9);
+  \foreach \j in {0,...,\ctlast}{
+     \pgfmathtruncatemacro{\cycleno}{#2+\j}
+     \draw[black!32,line width=.32pt,densely dotted] (2*\j*\stepwd,9)--(2*\j*\stepwd,\ybott);
+     \ifnum\cycleno=#4
+       \node[red!85!black] at ({(2*\j+1)*\stepwd},18) {\bfseries \cycleno};
+     \else
+       \node at ({(2*\j+1)*\stepwd},18) {\cycleno};
+     \fi
+  }
+  \draw[black!32,line width=.32pt,densely dotted] (420,9)--(420,\ybott);
+  \draw[red,dash pattern=on 2.3pt off 1.9pt,line width=.55pt]
+    ({2*(#4-#2)*\stepwd+0.9},8) rectangle ({2*(#4-#2+1)*\stepwd-0.9},\ybott);
+  \def\bitword{bit}\def\skipword{NA}
+  \foreach \idx in {0,...,\nlast}{
+      \pgfplotstablegetelem{\idx}{lane}\of{\traceTable}\edef\lane{\pgfplotsretval}
+      \pgfplotstablegetelem{\idx}{kind}\of{\traceTable}\edef\kind{\pgfplotsretval}
+      \pgfplotstablegetelem{\idx}{value}\of{\traceTable}\edef\val{\pgfplotsretval}
+      \pgfplotstablegetelem{\idx}{start}\of{\traceTable}\edef\lo{\pgfplotsretval}
+      \pgfplotstablegetelem{\idx}{stop}\of{\traceTable}\edef\hi{\pgfplotsretval}
+      \pgfmathsetmacro{\xx}{\lo*\stepwd}
+      \pgfmathsetmacro{\zz}{\hi*\stepwd}
+      \begin{scope}[shift={(0,-17*\lane)}]
+        \ifnum\lo=0
+            \pgfplotstablegetelem{\idx}{name}\of{\traceTable}\edef\signame{\pgfplotsretval}
+            \node[anchor=west,inner sep=0pt,font=\fontsize{10.6}{11}\ttfamily\selectfont] at (-86,0)
+                {\expandafter\detokenize\expandafter{\signame}};
+        \fi
+        \ifx\kind\bitword
+           \ifnum\lo>0 \draw (\xx,4.6)--(\xx,-4.6);\fi
+           \draw (\xx,9.2*\val-4.6)--(\zz,9.2*\val-4.6);
+        \else
+           \ifx\val\skipword
+               \draw[black!55,densely dotted] (\xx,0)--(\zz,0);
+               \node[fill=white,inner sep=1.2pt,text=black!65] at ({(\xx+\zz)/2},0) {---};
+           \else
+               \draw (\xx,0)--(\xx+3,6.3)--(\zz-3,6.3)--(\zz,0)--(\zz-3,-6.3)--(\xx+3,-6.3)--cycle;
+               \node[fill=white,inner xsep=1.5pt,inner ysep=.5pt,font=\fontsize{10.6}{11}\ttfamily\selectfont] at ({(\xx+\zz)/2},0) {\val};
+           \fi
+        \fi
+      \end{scope}
+  }
+\end{tikzpicture}%
+}

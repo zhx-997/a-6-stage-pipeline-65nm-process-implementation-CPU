@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,
+  every node/.style={font=\fontsize{11.2}{13}\selectfont},
+  dim/.style={{Stealth[length=4pt]}-{Stealth[length=4pt]}}]
+  % Scale 40 pt/ns. The input delay is already included in the arrival time.
+  \draw[fill=black!6] (0,0) rectangle (80,26);
+  \draw (80,0) rectangle (390.1828,26);
+  \draw[fill=black!6] (450,0) rectangle (500,26);
+  \node at (40,13) {Input};
+  \node at (235,13) {\texttt{dm\_rdata[28]} $\longrightarrow$ \texttt{im\_read}};
+  \node at (475,13) {Out + $U$};
+  \foreach \xx/\vv in {0/0,80/2.00,390.1828/9.75457,450/11.25,500/12.50}{
+     \draw (\xx,0)--(\xx,-6);
+     \node[below] at (\xx,-7) {\vv};
+  }
+  \draw[red,line width=.8pt,dashed] (390.1828,0) rectangle (450,26);
+  \node[red] at (420,13) {Slack};
+  \draw[dim] (0,43)--node[fill=white,inner sep=2pt] {Data arrival time $=9.75457$ ns} (390.1828,43);
+  \draw[dim,red] (390.1828,43)--(450,43);
+  \node[above,red] at (420,45) {$1.49543$ ns};
+  \draw[dim] (0,-37)--node[fill=white,inner sep=2pt] {Data required time $=11.25$ ns} (450,-37);
+  \foreach \xx in {0,390.1828,450}{\draw[thin,dotted] (\xx,27)--(\xx,50);}
+  \foreach \xx in {0,450}{\draw[thin,dotted] (\xx,-24)--(\xx,-42);}
+  \node[right] at (518,-14) {$t$/ns};
+\end{tikzpicture}
