@@ -1,0 +1,25 @@
+Unicorn instruction counts {'ADD': 192, 'ADDI': 666, 'AND': 201, 'BEQ': 204, 'BNE': 397, 'JAL': 6, 'JALR': 4, 'LW': 431, 'OR': 369, 'ORI': 202, 'SLL': 205, 'SLLI': 194, 'SRA': 158, 'SRAI': 195, 'SRL': 184, 'SRLI': 213, 'SUB': 192, 'SW': 622, 'XOR': 210, 'XORI': 212}
+PASS seven contest commits=568 requests=6 writes=382 last_write=581 last_commit=583
+PASS seven immediate commits=6 requests=3 writes=4 last_write=9 last_commit=11
+PASS seven retarget commits=9 requests=2 writes=6 last_write=23 last_commit=23
+PASS seven loadjump commits=7 requests=3 writes=4 last_write=11 last_commit=16
+PASS seven jumps commits=7 requests=2 writes=5 last_write=22 last_commit=22
+PASS seven alias commits=134 requests=32 writes=84 last_write=254 last_commit=254
+PASS seven bypass commits=17 requests=8 writes=13 last_write=25 last_commit=25
+PASS seven reserved commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badshift commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badload commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badstore commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badjump commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badbranch commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven badjalr commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven custom commits=3 requests=2 writes=2 last_write=8 last_commit=8
+PASS seven random0 commits=532 requests=117 writes=419 last_write=607 last_commit=607
+PASS seven random1 commits=536 requests=132 writes=388 last_write=625 last_commit=626
+PASS seven random2 commits=534 requests=130 writes=400 last_write=612 last_commit=612
+PASS seven random3 commits=533 requests=107 writes=418 last_write=599 last_commit=599
+PASS seven random4 commits=541 requests=109 writes=407 last_write=599 last_commit=599
+PASS seven random5 commits=535 requests=125 writes=388 last_write=635 last_commit=635
+PASS seven random6 commits=536 requests=127 writes=408 last_write=614 last_commit=614
+PASS seven random7 commits=538 requests=134 writes=387 last_write=611 last_commit=613
+PASS 6_final programs=23 commits=5057 requests=1053

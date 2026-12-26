@@ -1,0 +1,53 @@
+{
+  "top": "riscv7",
+  "platform": "sky130hd",
+  "corner": "tt_025C_1v80",
+  "die_um": [
+    506.695,
+    506.695
+  ],
+  "gds_standard_cell_instances": 32949,
+  "programs_per_stage": 23,
+  "lvs_matched_pairs": 115,
+  "fill_instances": 22038,
+  "nonfill_area_um2": 115446,
+  "utilization": 0.457533,
+  "wire_um": 384594,
+  "vias": 65176,
+  "drc_categories": 145,
+  "route_violations": 0,
+  "antenna_violations": 0,
+  "drc_violations": 0,
+  "lvs": "match",
+  "lec": "identical",
+  "setup": {
+    "slack_ns": 1.49543,
+    "tns_ns": 0,
+    "from": "dm_rdata[28]",
+    "to": "im_read"
+  },
+  "hold": {
+    "slack_ns": 0.212162,
+    "tns_ns": 0,
+    "from": "m_pc[8]$_DFF_P_/Q",
+    "to": "q_pc[8]$_DFF_P_/D"
+  },
+  "min_supply_V": 1.799667,
+  "contest_power_mW": 18.052604,
+  "sha256": {
+    "1_2_yosys.v": "f9180898d7093c5566bc5f38fef68ef62bec8b390903248dcf63e23c8d26b20a",
+    "6_final.v": "2fb9da8e31f50d6abe9281696b16c39c1775dfc0fa79836291efba956a8c535d",
+    "6_final.gds": "7b387a999b4ae215eaa067e23bba36589c231281805567ba5517b8803583b268",
+    "6_final.def": "cfec7058824f3c4c2d6ca04505d59c4ab763db6997d4dcd6f38bf3cdb2dbef42",
+    "6_final.sdc": "5669bd0cbec80a333368516af85f4272bc44c4228d40d773bbef58f79cc8bac3",
+    "6_final.sdf": "06adcf38b5c476419fab1bd257e223ac8c43e73d6b064910613b750552030c56",
+    "6_final.spef": "a710876fed615e39b00394800ff078f53ed35d368c6e468faac14ce22dddccc3",
+    "6_final.odb": "6705ba9476f48a48052affcdded34fe70a97f7840696c1627f58806210bb2cd6",
+    "seven/rtl/decode.sv": "1b774d5ee66df08655730bbcb5d9ee5cafd18a97bc1f8a2196b28890ca5cf3bf",
+    "seven/rtl/execute.sv": "edec70d45c1f3fa8b010c4be5fb7f89a1c73f9ced2571ed3e922fe73c5f22665",
+    "seven/rtl/predictor.sv": "f5fbad3986865cc4e3a9d8af2c280c2bbfdef581a144047e34e95512661caa25",
+    "seven/rtl/regfile.sv": "fc2cf433b3195b0347f97b1986153e9af28dbd13902c84e121ba6e1b0d0f0445",
+    "seven/rtl/riscv7.sv": "5fdcf985fcd75d196051435a27327980110f37d9c4a6daa0b00a461134d688e0",
+    "seven/flow/core.sdc": "f8b75b55dfd6af62d61823e3b362d5db94177fe84ea1c2f4602828fa58e51316"
+  }
+}

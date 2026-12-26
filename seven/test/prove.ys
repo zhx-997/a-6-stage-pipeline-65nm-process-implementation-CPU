@@ -1,0 +1,4 @@
+read_verilog -sv seven/rtl/decode.sv seven/rtl/execute.sv seven/test/isa_contract.sv
+prep -top isa_contract -flatten
+check -assert
+sat -verify -prove mismatch 0 -show-inputs -show-outputs

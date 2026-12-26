@@ -1,0 +1,11 @@
+export DESIGN_NAME = riscv7
+export DESIGN_NICKNAME = cpu117
+export PLATFORM = sky130hd
+export VERILOG_FILES = $(sort $(wildcard $(CPU117_ROOT)/seven/rtl/*.sv))
+export SDC_FILE = $(CPU117_ROOT)/seven/flow/core.sdc
+export CORE_UTILIZATION = 40
+export PLACE_DENSITY_LB_ADDON = 0.15
+export TNS_END_PERCENT = 100
+export SETUP_SLACK_MARGIN = 0.20
+export HOLD_SLACK_MARGIN = 0.08
+export SYNTH_MEMORY_MAX_BITS = 2048
