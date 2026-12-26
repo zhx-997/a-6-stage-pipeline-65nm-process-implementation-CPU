@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="490" version="1.1" viewBox="0 0 1260 490" width="1260">
+  <title>以循环出口为例说明预测检查与取指恢复</title>
+  <defs/>
+  <rect fill="#ffffff" height="490" rx="0" stroke="#ffffff" stroke-width="0" width="1260" x="0" y="0"/>
+  <rect fill="#eaf3fb" height="92" rx="9" stroke="#175694" stroke-width="2" width="245" x="22" y="24"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="144.5" y="58.5">取指 PC</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="144.5" y="95.82">0x2060</text>
+  <rect fill="#eaf3fb" height="92" rx="9" stroke="#175694" stroke-width="2" width="330" x="341" y="24"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="506.0" y="58.5">索引 PC[4:2] = 0</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="506.0" y="95.82">标签与 PC[31:5] 匹配</text>
+  <rect fill="#eaf3fb" height="92" rx="9" stroke="#175694" stroke-width="2" width="490" x="742" y="24"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="987.0" y="58.5">方向位为 1，沿用上次跳转目标</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="987.0" y="95.82">目标字段末尾补 00，预测 0x2058</text>
+  <polyline fill="none" points="267,70 341,70" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="341,70 327.0,63.0 327.0,77.0"/>
+  <polyline fill="none" points="671,70 742,70" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="742,70 728.0,63.0 728.0,77.0"/>
+  <rect fill="#e2f5f0" height="92" rx="9" stroke="#006d68" stroke-width="2" width="245" x="22" y="194"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="144.5" y="228.5">执行 bne</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="144.5" y="265.82">x3 = x5 = 192</text>
+  <rect fill="#e2f5f0" height="92" rx="9" stroke="#006d68" stroke-width="2" width="330" x="341" y="194"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="506.0" y="228.5">实际不跳转</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="506.0" y="265.82">PC + 4 = 0x2064</text>
+  <rect fill="#fff0df" height="92" rx="9" stroke="#a0400c" stroke-width="2" width="490" x="742" y="194"/>
+  <text fill="#a0400c" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="987.0" y="228.5">第 567 拍  /  比较两个地址</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="987.0" y="265.82">0x2058 与 0x2064 不同</text>
+  <polyline fill="none" points="267,240 341,240" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#006d68" points="341,240 327.0,233.0 327.0,247.0"/>
+  <polyline fill="none" points="671,240 742,240" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#006d68" points="742,240 728.0,233.0 728.0,247.0"/>
+  <polyline fill="none" points="987,116 987,194" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="987,194 994.0,180.0 980.0,180.0"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="end" x="968" y="160.48">随指令传到 EX</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="start" x="22" y="158.82">循环最后一轮，两个操作数相等。</text>
+  <rect fill="#eaf3fb" height="92" rx="9" stroke="#175694" stroke-width="2" width="362" x="22" y="377"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="203.0" y="411.5">更新第 0 项</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="203.0" y="448.82">方向位改为 0</text>
+  <rect fill="#fff0df" height="92" rx="9" stroke="#a0400c" stroke-width="2" width="364" x="441" y="377"/>
+  <text fill="#a0400c" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="623.0" y="411.5">清除错误路径</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="623.0" y="448.82">f_valid、d_valid、x_valid 清零</text>
+  <rect fill="#e2f5f0" height="92" rx="9" stroke="#006d68" stroke-width="2" width="370" x="862" y="377"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="1047.0" y="411.5">从正确地址取指</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="1047.0" y="448.82">第 568 拍  /  PC = 0x2064</text>
+  <polyline fill="none" points="144,286 144,377" stroke="#175694" stroke-dasharray="9 5" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="144,377 151.0,363.0 137.0,363.0"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="start" x="163" y="339.48">按实际方向更新</text>
+  <polyline fill="none" points="987,286 987,332 623,332 623,377" stroke="#a0400c" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#a0400c" points="623,377 630.0,363.0 616.0,363.0"/>
+  <polyline fill="none" points="987,332 1047,332 1047,377" stroke="#a0400c" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#a0400c" points="1047,377 1054.0,363.0 1040.0,363.0"/>
+  <circle cx="987" cy="332" fill="#a0400c" r="5.4"/>
+</svg>

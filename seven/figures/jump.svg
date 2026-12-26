@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="613" version="1.1" viewBox="0 0 1260 613" width="1260">
+  <title>跳转纠错与前一条存储指令同时发生</title>
+  <defs/>
+  <rect fill="#ffffff" height="613" rx="0" stroke="#ffffff" stroke-width="0" width="1260" x="0" y="0"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="bold" text-anchor="start" x="24" y="42.86">跳转纠错与前一条存储指令同时发生</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="22" font-weight="bold" text-anchor="end" x="1234" y="40.480000000000004">contest   /   RTL</text>
+  <polyline fill="none" points="24,62 1234,62" stroke="#bccdd9" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="start" x="24" y="98.82">下降沿采样</text>
+  <rect fill="#f1f6fa" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="230.0" y="68"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="313.6666666666667" y="100.18">572</text>
+  <rect fill="#ffffff" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="397.33333333333337" y="68"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="481.00000000000006" y="100.18">573</text>
+  <rect fill="#fff0df" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="564.6666666666667" y="68"/>
+  <text fill="#a0400c" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="100.18">574</text>
+  <rect fill="#ffffff" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="732.0" y="68"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="815.6666666666666" y="100.18">575</text>
+  <rect fill="#f1f6fa" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="899.3333333333334" y="68"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="983.0" y="100.18">576</text>
+  <rect fill="#ffffff" height="481" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="1066.6666666666667" y="68"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="27" font-weight="bold" text-anchor="middle" x="1150.3333333333335" y="100.18">577</text>
+  <polyline fill="none" points="230.0,111 230.0,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="397.33333333333337,111 397.33333333333337,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="564.6666666666667,111 564.6666666666667,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="732.0,111 732.0,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="899.3333333333334,111 899.3333333333334,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="1066.6666666666667,111 1066.6666666666667,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <polyline fill="none" points="1234.0,111 1234.0,549" stroke="#bccdd9" stroke-dasharray="4 5" stroke-linejoin="round" stroke-width="1.4"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="145.5">clk</text>
+  <polyline fill="none" points="230.0,125 313.6666666666667,125 313.6666666666667,149 397.33333333333337,149 397.33333333333337,125 481.00000000000006,125 481.0,149 564.6666666666666,149 564.6666666666667,125 648.3333333333334,125 648.3333333333334,149 732.0,149 732.0,125 815.6666666666666,125 815.6666666666667,149 899.3333333333334,149 899.3333333333334,125 983.0,125 983.0,149 1066.6666666666667,149 1066.6666666666667,125 1150.3333333333335,125 1150.3333333333335,149 1234.0000000000002,149" stroke="#425b70" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="194.5">x_pc</text>
+  <polygon fill="#eaf3fb" points="230.0,186 239.0,169 388.33333333333337,169 397.33333333333337,186 388.33333333333337,203 239.0,203" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="313.6666666666667" y="194.84">2068</text>
+  <polygon fill="#eaf3fb" points="397.33333333333337,186 406.33333333333337,169 555.6666666666667,169 564.6666666666667,186 555.6666666666667,203 406.33333333333337,203" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="481.00000000000006" y="194.84">206C</text>
+  <polygon fill="#eaf3fb" points="564.6666666666667,186 573.6666666666667,169 723.0,169 732.0,186 723.0,203 573.6666666666667,203" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="194.84">2070</text>
+  <polygon fill="#f7f9fb" points="732.0,186 741.0,169 1225.0,169 1234.0,186 1225.0,203 741.0,203" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="983.0" y="194.84">—</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="243.5">redirect</text>
+  <rect fill="#ffe2bc" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="564.6666666666667" y="223"/>
+  <polyline fill="none" points="230.0,247 397.33333333333337,247 397.33333333333337,247 564.6666666666667,247 564.6666666666667,223 732.0000000000001,223 732.0,247 899.3333333333334,247 899.3333333333334,247 1066.6666666666667,247 1066.6666666666667,247 1234.0,247" stroke="#a0400c" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="292.5">actual</text>
+  <polygon fill="#f7f9fb" points="230.0,284 239.0,267 555.6666666666667,267 564.6666666666667,284 555.6666666666667,301 239.0,301" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="397.33333333333337" y="292.84">—</text>
+  <polygon fill="#eaf3fb" points="564.6666666666667,284 573.6666666666667,267 723.0,267 732.0,284 723.0,301 573.6666666666667,301" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="292.84">2080</text>
+  <polygon fill="#f7f9fb" points="732.0,284 741.0,267 1225.0,267 1234.0,284 1225.0,301 741.0,301" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="983.0" y="292.84">—</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="341.5">im_read</text>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="230.0" y="321"/>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="397.33333333333337" y="321"/>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="732.0" y="321"/>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="899.3333333333334" y="321"/>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="1066.6666666666667" y="321"/>
+  <polyline fill="none" points="230.0,321 397.33333333333337,321 397.33333333333337,321 564.6666666666667,321 564.6666666666667,345 732.0000000000001,345 732.0,321 899.3333333333334,321 899.3333333333334,321 1066.6666666666667,321 1066.6666666666667,321 1234.0,321" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="390.5">m_pc</text>
+  <polygon fill="#eaf3fb" points="230.0,382 239.0,365 388.33333333333337,365 397.33333333333337,382 388.33333333333337,399 239.0,399" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="313.6666666666667" y="390.84">2064</text>
+  <polygon fill="#eaf3fb" points="397.33333333333337,382 406.33333333333337,365 555.6666666666667,365 564.6666666666667,382 555.6666666666667,399 406.33333333333337,399" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="481.00000000000006" y="390.84">2068</text>
+  <polygon fill="#eaf3fb" points="564.6666666666667,382 573.6666666666667,365 723.0,365 732.0,382 723.0,399 573.6666666666667,399" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="390.84">206C</text>
+  <polygon fill="#eaf3fb" points="732.0,382 741.0,365 890.3333333333334,365 899.3333333333334,382 890.3333333333334,399 741.0,399" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="815.6666666666667" y="390.84">2070</text>
+  <polygon fill="#f7f9fb" points="899.3333333333334,382 908.3333333333334,365 1225.0,365 1234.0,382 1225.0,399 908.3333333333334,399" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="1066.6666666666667" y="390.84">—</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="439.5">dm_write</text>
+  <rect fill="#c5e9e2" height="24" rx="0" stroke="#ffffff" stroke-width="0" width="167.33333333333334" x="564.6666666666667" y="419"/>
+  <polyline fill="none" points="230.0,443 397.33333333333337,443 397.33333333333337,443 564.6666666666667,443 564.6666666666667,419 732.0000000000001,419 732.0,443 899.3333333333334,443 899.3333333333334,443 1066.6666666666667,443 1066.6666666666667,443 1234.0,443" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="488.5">dm_addr</text>
+  <polygon fill="#f7f9fb" points="230.0,480 239.0,463 555.6666666666667,463 564.6666666666667,480 555.6666666666667,497 239.0,497" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="397.33333333333337" y="488.84">—</text>
+  <polygon fill="#eaf3fb" points="564.6666666666667,480 573.6666666666667,463 723.0,463 732.0,480 723.0,497 573.6666666666667,497" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="488.84">20</text>
+  <polygon fill="#f7f9fb" points="732.0,480 741.0,463 1225.0,463 1234.0,480 1225.0,497 741.0,497" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="983.0" y="488.84">—</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="start" x="24" y="537.5">dm_wdata</text>
+  <polygon fill="#f7f9fb" points="230.0,529 239.0,512 555.6666666666667,512 564.6666666666667,529 555.6666666666667,546 239.0,546" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="397.33333333333337" y="537.84">—</text>
+  <polygon fill="#eaf3fb" points="564.6666666666667,529 573.6666666666667,512 723.0,512 732.0,529 723.0,546 573.6666666666667,546" stroke="#175694" stroke-width="1.8"/>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="bold" text-anchor="middle" x="648.3333333333334" y="537.84">171</text>
+  <polygon fill="#f7f9fb" points="732.0,529 741.0,512 1225.0,512 1234.0,529 1225.0,546 741.0,546" stroke="#bccdd9" stroke-width="1.8"/>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="26" font-weight="normal" text-anchor="middle" x="983.0" y="537.84">—</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="start" x="24" y="590.48">每列 12.50 ns，列中点为下降沿。PC 用十六进制，数据口的字地址和写入值用十进制。</text>
+</svg>

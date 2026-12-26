@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="423" version="1.1" viewBox="0 0 1260 423" width="1260">
+  <title>最差建立路径的到达时间、要求时间和裕量</title>
+  <defs/>
+  <rect fill="#ffffff" height="423" rx="0" stroke="#ffffff" stroke-width="0" width="1260" x="0" y="0"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="30" font-weight="bold" text-anchor="start" x="32" y="48.2">数据返回至取指使能</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="25" font-weight="bold" text-anchor="end" x="1224" y="46.5">dm_rdata[28]  →  im_read</text>
+  <polyline fill="none" points="30,71 1230,71" stroke="#bccdd9" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="end" x="931.42044" y="122.5">到达时间  9.75457 ns</text>
+  <polyline fill="none" points="940.42044,113 953.42044,113 953.42044,165" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="953.42044,165 960.42044,151.0 946.42044,151.0"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="end" x="1226" y="122.5">要求时间  11.25 ns</text>
+  <polyline fill="none" points="1091.0,134 1091.0,165" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#006d68" points="1091.0,165 1098.0,151.0 1084.0,151.0"/>
+  <rect fill="#526e86" height="66" rx="0" stroke="#ffffff" stroke-width="1" width="184.0" x="56" y="166"/>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="148.0" y="206.5">输入 2.00</text>
+  <rect fill="#175694" height="66" rx="0" stroke="#ffffff" stroke-width="1" width="713.42044" x="240.0" y="166"/>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="596.7102199999999" y="206.5">核内路径 7.75457</text>
+  <rect fill="#006d68" height="66" rx="0" stroke="#ffffff" stroke-width="1" width="137.57956000000001" x="953.42044" y="166"/>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="1022.2102199999999" y="206.5">裕量</text>
+  <rect fill="#a0400c" height="66" rx="0" stroke="#ffffff" stroke-width="1" width="115.0" x="1091.0" y="166"/>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="1148.5" y="206.5">预留</text>
+  <polyline fill="none" points="56,233 56,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="56" y="275.16">0</text>
+  <polyline fill="none" points="240,233 240,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="240" y="275.16">2</text>
+  <polyline fill="none" points="424,233 424,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="424" y="275.16">4</text>
+  <polyline fill="none" points="608,233 608,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="608" y="275.16">6</text>
+  <polyline fill="none" points="792,233 792,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="792" y="275.16">8</text>
+  <polyline fill="none" points="976,233 976,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="976" y="275.16">10</text>
+  <polyline fill="none" points="1206.0,233 1206.0,244" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="24" font-weight="normal" text-anchor="middle" x="1206.0" y="275.16">12.5</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="start" x="56" y="323.82">时间 (ns)</text>
+  <rect fill="#f0f6f9" height="62" rx="6" stroke="#bccdd9" stroke-width="1" width="1184" x="38" y="349"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="start" x="65" y="386.82">预留 1.25 ns = 输出延迟 1.00 ns + 时钟不确定度 0.25 ns</text>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="end" x="1196" y="387.5">建立裕量 +1.49543 ns</text>
+</svg>

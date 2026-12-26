@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="472" version="1.1" viewBox="0 0 1260 472" width="1260">
+  <title>从数据存储器读出 171 后，比较和写回分别在两拍完成</title>
+  <defs/>
+  <rect fill="#ffffff" height="472" rx="0" stroke="#ffffff" stroke-width="0" width="1260" x="0" y="0"/>
+  <rect fill="#eaf3fb" height="98" rx="9" stroke="#175694" stroke-width="2" width="238" x="22" y="157"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" x="141.0" y="195.84">MEM1  发出读请求</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="141.0" y="232.82">字地址 20</text>
+  <rect fill="#e2f5f0" height="98" rx="9" stroke="#006d68" stroke-width="2" width="235" x="331" y="157"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" x="448.5" y="195.84">MEM2  收到数据</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="448.5" y="232.82">m2_value = 171</text>
+  <rect fill="#e2f5f0" height="98" rx="9" stroke="#006d68" stroke-width="2" width="251" x="675" y="89"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" x="800.5" y="127.84">EX  执行 beq</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="800.5" y="164.82">171 与 171 比较</text>
+  <rect fill="#fff0df" height="98" rx="9" stroke="#a0400c" stroke-width="2" width="240" x="997" y="89"/>
+  <text fill="#a0400c" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" x="1117.0" y="127.84">纠正取指地址</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="1117.0" y="164.82">目标 0x2094</text>
+  <rect fill="#eaf3fb" height="98" rx="9" stroke="#175694" stroke-width="2" width="251" x="675" y="306"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="bold" text-anchor="middle" x="800.5" y="344.84">WB  提交 lw</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="800.5" y="381.82">x28 写回 171</text>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="141" y="127.5">第 579 拍</text>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="449" y="127.5">第 580 拍</text>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="800" y="275.5">第 581 拍</text>
+  <polyline fill="none" points="260,206 331,206" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#175694" points="331,206 317.0,199.0 317.0,213.0"/>
+  <polyline fill="none" points="566,206 617,206 617,139 675,139" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#006d68" points="675,139 661.0,132.0 661.0,146.0"/>
+  <polyline fill="none" points="617,206 617,355 675,355" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#175694" points="675,355 661.0,348.0 661.0,362.0"/>
+  <circle cx="617" cy="206" fill="#006d68" r="5.4"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="580" y="73.82">同拍前递给 b</text>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" x="580" y="284.48">锁存</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="802" y="31.82">a 来自 x27</text>
+  <polyline fill="none" points="801,46 801,89" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#102c45" points="801,89 808.0,75.0 794.0,75.0"/>
+  <polyline fill="none" points="926,139 997,139" stroke="#a0400c" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#a0400c" points="997,139 983.0,132.0 983.0,146.0"/>
+  <text fill="#a0400c" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" text-anchor="middle" x="1115" y="237.82">redirect = 1</text>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" text-anchor="middle" x="1090" y="350.82">retire_rd = 28</text>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" text-anchor="middle" x="1090" y="383.82">retire_valid = 1</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="28" font-weight="bold" text-anchor="start" x="27" y="335.52">lw   x28, 4(x29)</text>
+  <text fill="#102c45" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="28" font-weight="bold" text-anchor="start" x="27" y="384.52">beq  x27, x28, +16</text>
+  <polyline fill="none" points="26,427 1234,427" stroke="#bccdd9" stroke-dasharray="none" stroke-linejoin="round" stroke-width="2"/>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="630" y="455.48">同一个读数分两路走。比较器在第 580 拍用到它，下一拍才看到写回信号。</text>
+</svg>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="625" version="1.1" viewBox="0 0 1260 625" width="1260">
+  <title>CPU117 七级流水线与两组同步存储器接口</title>
+  <defs/>
+  <rect fill="#ffffff" height="625" rx="0" stroke="#ffffff" stroke-width="0" width="1260" x="0" y="0"/>
+  <rect fill="#f4f7fa" height="78" rx="9" stroke="#425b70" stroke-width="2" width="322" x="26.5" y="16"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="187.5" y="47.5">同步指令存储器  IM7</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="187.5" y="80.48">核外  /  1,024 × 32 位</text>
+  <rect fill="#f4f7fa" height="78" rx="9" stroke="#425b70" stroke-width="2" width="322" x="734.5" y="16"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="895.5" y="47.5">同步数据存储器  DM7</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="895.5" y="80.48">核外  /  1,024 × 32 位</text>
+  <polyline fill="none" points="99,177 99,94" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="99,94 92.0,108.0 106.0,108.0"/>
+  <rect fill="#ffffff" height="34" rx="0" stroke="#ffffff" stroke-width="0" width="164" x="17" y="119"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="99" y="142.48">字地址、读使能</text>
+  <polyline fill="none" points="276,94 276,177" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="276,177 283.0,163.0 269.0,163.0"/>
+  <rect fill="#ffffff" height="34" rx="0" stroke="#ffffff" stroke-width="0" width="164" x="194" y="119"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="276" y="142.48">返回指令</text>
+  <polyline fill="none" points="807,177 807,94" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="807,94 800.0,108.0 814.0,108.0"/>
+  <rect fill="#ffffff" height="34" rx="0" stroke="#ffffff" stroke-width="0" width="164" x="725" y="119"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="807" y="142.48">读写请求</text>
+  <polyline fill="none" points="984,94 984,177" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="984,177 991.0,163.0 977.0,163.0"/>
+  <rect fill="#ffffff" height="34" rx="0" stroke="#ffffff" stroke-width="0" width="164" x="902" y="119"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="22" font-weight="normal" text-anchor="middle" x="984" y="142.48">读数据</text>
+  <rect fill="#fff0df" height="121" rx="9" stroke="#e3b285" stroke-width="2" width="329" x="377" y="16"/>
+  <text fill="#a0400c" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" x="541" y="50.16">加载后停顿  /  stall</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="541" y="84.82">IF1、IF2、ID 保持一拍</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="541" y="116.82">下拍 EX 无有效指令</text>
+  <polyline fill="none" points="453,177 453,137" stroke="#a0400c" stroke-dasharray="8 5" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#a0400c" points="453,137 446.0,151.0 460.0,151.0"/>
+  <polyline fill="none" points="630,177 630,137" stroke="#a0400c" stroke-dasharray="8 5" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#a0400c" points="630,137 623.0,151.0 637.0,151.0"/>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="1161" y="51.5">提交接口</text>
+  <text fill="#175694" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="bold" text-anchor="middle" x="1161" y="86.82">retire_*</text>
+  <polyline fill="none" points="1161,177 1161,102" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3"/>
+  <polygon fill="#175694" points="1161,102 1154.0,116.0 1168.0,116.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#175694" stroke-width="2.8" width="146" x="26" y="177"/>
+  <rect fill="#175694" height="89" rx="9" stroke="#175694" stroke-width="0" width="146" x="26" y="177"/>
+  <rect fill="#175694" height="18" rx="0" stroke="#175694" stroke-width="0" width="146" x="26" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="99" y="213.22">IF1</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="99" y="250.5">取指请求</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="99" y="302.82">PC 与预测</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="99" y="345.82">pc</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="99" y="381.82">im_read</text>
+  <polyline fill="none" points="172,299 202,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="202,299 188.0,292.0 188.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#175694" stroke-width="2.8" width="146" x="203" y="177"/>
+  <rect fill="#175694" height="89" rx="9" stroke="#175694" stroke-width="0" width="146" x="203" y="177"/>
+  <rect fill="#175694" height="18" rx="0" stroke="#175694" stroke-width="0" width="146" x="203" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="276" y="213.22">IF2</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="276" y="250.5">取指返回</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="276" y="302.82">指令配对</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="276" y="345.82">f_pc</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="276" y="381.82">im_data</text>
+  <polyline fill="none" points="349,299 379,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="379,299 365.0,292.0 365.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#102c45" stroke-width="2.8" width="146" x="380" y="177"/>
+  <rect fill="#102c45" height="89" rx="9" stroke="#102c45" stroke-width="0" width="146" x="380" y="177"/>
+  <rect fill="#102c45" height="18" rx="0" stroke="#102c45" stroke-width="0" width="146" x="380" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="453" y="213.22">ID</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="453" y="250.5">译码</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="453" y="302.82">读寄存器</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="453" y="345.82">立即数</text>
+  <text fill="#425b70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="normal" text-anchor="middle" x="453" y="381.82">预选前递</text>
+  <polyline fill="none" points="526,299 556,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="556,299 542.0,292.0 542.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#102c45" stroke-width="2.8" width="146" x="557" y="177"/>
+  <rect fill="#102c45" height="89" rx="9" stroke="#102c45" stroke-width="0" width="146" x="557" y="177"/>
+  <rect fill="#102c45" height="18" rx="0" stroke="#102c45" stroke-width="0" width="146" x="557" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="630" y="213.22">EX</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="630" y="250.5">执行</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="630" y="302.82">运算与比较</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="630" y="345.82">a   b</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="630" y="381.82">actual</text>
+  <polyline fill="none" points="703,299 733,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="733,299 719.0,292.0 719.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#006d68" stroke-width="2.8" width="146" x="734" y="177"/>
+  <rect fill="#006d68" height="89" rx="9" stroke="#006d68" stroke-width="0" width="146" x="734" y="177"/>
+  <rect fill="#006d68" height="18" rx="0" stroke="#006d68" stroke-width="0" width="146" x="734" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="807" y="213.22">MEM1</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="807" y="250.5">访存请求</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="807" y="302.82">地址与数据</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="807" y="345.82">dm_addr</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="807" y="381.82">dm_wdata</text>
+  <polyline fill="none" points="880,299 910,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="910,299 896.0,292.0 896.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#006d68" stroke-width="2.8" width="146" x="911" y="177"/>
+  <rect fill="#006d68" height="89" rx="9" stroke="#006d68" stroke-width="0" width="146" x="911" y="177"/>
+  <rect fill="#006d68" height="18" rx="0" stroke="#006d68" stroke-width="0" width="146" x="911" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="984" y="213.22">MEM2</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="984" y="250.5">访存返回</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="984" y="302.82">结果选择</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="984" y="345.82">dm_rdata</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="984" y="381.82">m2_value</text>
+  <polyline fill="none" points="1057,299 1087,299" stroke="#102c45" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.5"/>
+  <polygon fill="#102c45" points="1087,299 1073.0,292.0 1073.0,306.0"/>
+  <rect fill="#ffffff" height="228" rx="9" stroke="#102c45" stroke-width="2.8" width="146" x="1088" y="177"/>
+  <rect fill="#102c45" height="89" rx="9" stroke="#102c45" stroke-width="0" width="146" x="1088" y="177"/>
+  <rect fill="#102c45" height="18" rx="0" stroke="#102c45" stroke-width="0" width="146" x="1088" y="248"/>
+  <text fill="#ffffff" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="33" font-weight="bold" text-anchor="middle" x="1161" y="213.22">WB</text>
+  <text fill="#ffffff" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="bold" text-anchor="middle" x="1161" y="250.5">写回</text>
+  <text fill="#102c45" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="1161" y="302.82">按序提交</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="1161" y="345.82">w_rd</text>
+  <text fill="#425b70" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" text-anchor="middle" x="1161" y="381.82">w_data</text>
+  <polyline fill="none" points="594,405 594,475 99,475 99,405" stroke="#a0400c" stroke-dasharray="10 6" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#a0400c" points="99,405 92.0,419.0 106.0,419.0"/>
+  <text fill="#a0400c" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" x="270" y="456.16">纠正取指地址，更新预测器</text>
+  <polyline fill="none" points="1124,405 1124,475 666,475 666,405" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <polygon fill="#006d68" points="666,405 659.0,419.0 673.0,419.0"/>
+  <polyline fill="none" points="807,405 807,475" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <circle cx="807" cy="475" fill="#006d68" r="5.4"/>
+  <polyline fill="none" points="984,405 984,475" stroke="#006d68" stroke-dasharray="none" stroke-linejoin="round" stroke-width="4"/>
+  <circle cx="984" cy="475" fill="#006d68" r="5.4"/>
+  <text fill="#006d68" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="891" y="513.82">三路前递到 EX，优先选最近的结果</text>
+  <polyline fill="none" points="1193,405 1193,562 454,562 454,485" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.6"/>
+  <path d="M 454 485 C 440 485 440 465 454 465" fill="none" stroke="#175694" stroke-width="3.6"/>
+  <polyline fill="none" points="454,465 454,405" stroke="#175694" stroke-dasharray="none" stroke-linejoin="round" stroke-width="3.6"/>
+  <polygon fill="#175694" points="454,405 447.0,419.0 461.0,419.0"/>
+  <text fill="#175694" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" x="822" y="600.82">写回寄存器堆  /  WB 与 ID 同拍读写时直接旁路</text>
+</svg>
