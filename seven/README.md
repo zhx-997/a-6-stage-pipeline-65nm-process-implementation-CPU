@@ -264,7 +264,9 @@ bash seven/flow/postroute.sh
 
 只改架构总图时，下载 [pipeline.tex](figures/tex/pipeline.tex)，在文件所在目录执行 `pdflatex pipeline.tex` 即可。图里的框、箭头、寄存器和文字都在这一个文件里。
 
-编译整篇文档时，使用带 CTeX、TikZ、pgfplotstable、standalone 和 mathptmx 的 TeX 环境。所有采样记录和版图坐标都在 [data](figures/data) 里，不必重新做芯片布局布线。先在仓库根目录执行下列命令。
+要编译整篇报告，可以直接下载 [CPU117-LaTeX.zip](../docs/CPU117-LaTeX.zip)。解压后打开包里的 `README.md`，里面分别列出了 Shell 和 Windows PowerShell 的命令。
+
+编译需要带 CTeX、TikZ、pgfplotstable、standalone 和 mathptmx 的 TeX 环境。所有采样记录和版图坐标都在 [data](figures/data) 里，不必重新做芯片布局布线。下面的命令可以在仓库根目录或解压后的 `CPU117-LaTeX` 目录中执行。
 
 ```sh
 set -e
