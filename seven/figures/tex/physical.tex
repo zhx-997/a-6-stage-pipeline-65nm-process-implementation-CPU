@@ -9,8 +9,8 @@
   \node[anchor=east] at (432,158) {Count};
   \node[anchor=east] at (513,158) {Area ($\mu$m$^2$)};
   \draw[thin] (235,145)--(512,145);
-  \foreach \y/\shade/\type/\cnt/\area in {128/88/Sequential/{2,178}/{60,042.6},103/47/Logic and buffers/{5,373}/{51,184.1},78/22/Taps and diodes/{3,360}/{4,219.0}}{
-    \fill[black!\shade] (240,\y-4.5) rectangle (249,\y+4.5);
+  \foreach \y/\classkey/\type/\cnt/\area in {128/seq/Sequential/{2,178}/{60,042.6},103/logic/Logic and buffers/{5,373}/{51,184.1},78/tap/Taps and diodes/{3,360}/{4,219.0}}{
+    \node[inner sep=0pt] at (244.5,\y) {\includegraphics[width=9pt]{build/key-\classkey.pdf}};
     \node[anchor=west] at (254,\y) {\type};
     \node[anchor=east] at (432,\y) {\cnt};
     \node[anchor=east] at (513,\y) {\area};
@@ -26,7 +26,8 @@
 \begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\fontsize{11.5}{13}\selectfont]
   \node[inner sep=0pt,anchor=south west] at (0,0) {\includegraphics[width=208pt]{build/drop.pdf}};
   \draw (0,0) rectangle (208,208);
-  \draw[red,line width=.95pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
+  \draw[white,line width=2.1pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
+  \draw[red,line width=1.1pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
   \foreach \t in {0,100,200,300,400,500}{
    \draw ({\t/506.695*208},0)--++(0,-3)node[below]{\t};
    \draw (0,{\t/506.695*208})--++(-3,0)node[left]{\t};
@@ -34,10 +35,7 @@
   \node at (104,-27) {$x$ ($\mu$m)};
   \node[rotate=90] at (-37,104) {$y$ ($\mu$m)};
   \node[anchor=west] at (240,192) {Maximum static voltage drop per bin};
-  \foreach \k in {0,...,119}{
-    \pgfmathtruncatemacro{\shade}{round(100*\k/119)}
-    \fill[black!\shade] (244+2*\k,159) rectangle (246.1+2*\k,169);
-  }
+  \node[inner sep=0pt,anchor=south west] at (244,159) {\includegraphics[width=240pt]{build/drop-scale.pdf}};
   \draw (244,159) rectangle (484,169);
   \foreach \k in {0,...,4}{
     \pgfmathtruncatemacro{\tick}{90*\k}

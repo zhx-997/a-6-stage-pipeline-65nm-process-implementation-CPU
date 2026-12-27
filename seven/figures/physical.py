@@ -6,12 +6,16 @@ import csv
 import json
 
 import numpy as np
+from matplotlib import colormaps
+from matplotlib.colors import Normalize
 from matplotlib.figure import Figure
 from matplotlib.collections import PolyCollection
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE/"data"
 OUT = HERE/"build"
+CELL_COLORS = {"seq": "#0072B2", "logic": "#E69F00", "tap": "#009E73"}
+PDF_META = {"Creator": None, "CreationDate": None, "Producer": None}
 
 
 def extract(gds):
@@ -73,30 +77,41 @@ def extract(gds):
 
 
 def underlays():
-    # Only geometry goes into the two vector underlays. TikZ sets every label.
+    # The maps and their legends share the same colours. TikZ sets the labels.
     OUT.mkdir(exist_ok=True)
     with (DATA/"cells.csv").open(encoding="ascii",newline="") as src:
         rows=list(csv.DictReader(src))
     assert len(rows)==10911
-    grays={"seq":".12","logic":".53","tap":".78"}
+    for kind, color in CELL_COLORS.items():
+        key = Figure(figsize=(.5,.5), facecolor=color)
+        key.savefig(OUT/f"key-{kind}.pdf", facecolor=color, metadata=PDF_META)
     shapes,inks=[],[]
     for c in rows:
         x,y,r,b=[float(c[key]) for key in ("x0","y0","x1","y1")]
         shapes.append([(x,y),(r,y),(r,b),(x,b)])
-        inks.append(grays[c["kind"]])
+        inks.append(CELL_COLORS[c["kind"]])
     fig=Figure(figsize=(4,4))
     ax=fig.add_axes([0,0,1,1])
     ax.set(xlim=(0,506.695), ylim=(0,506.695))
     ax.set_axis_off()
     ax.add_collection(PolyCollection(shapes,facecolors=inks,edgecolors="none",linewidths=0))
-    fig.savefig(OUT/"cells.pdf",metadata={"Creator":None,"CreationDate":None,"Producer":None})
+    fig.savefig(OUT/"cells.pdf",metadata=PDF_META)
     data=np.loadtxt(DATA/"drop.csv",delimiter=",",dtype=int)
-    assert data.shape==(40,40) and data.max()==333
-    fig=Figure(figsize=(4,4))
-    ax=fig.add_axes([0,0,1,1])
-    ax.set_axis_off()
-    ax.pcolormesh(data,cmap="Greys",vmin=0,vmax=360,shading="flat",rasterized=False,edgecolors="face",linewidth=.12)
-    fig.savefig(OUT/"drop.pdf",metadata={"Creator":None,"CreationDate":None,"Producer":None})
+    assert data.shape==(40,40) and data.min()>=0 and data.max()==333
+    norm = Normalize(vmin=0, vmax=360)
+    cmap = colormaps["viridis"]
+    # Sample each colour interval at its midpoint, on the same linear µV scale.
+    scale = norm.inverse((np.arange(cmap.N)+.5) / cmap.N)[None,:]
+    for filename, values, size in (("drop",data,(4,4)), ("drop-scale",scale,(6,.25))):
+        fig = Figure(figsize=size)
+        ax = fig.add_axes([0,0,1,1])
+        ax.set_axis_off()
+        # A matching underlay prevents white seams between adjacent vector fills.
+        for width in (1, 0):
+            ax.pcolormesh(values, cmap=cmap, norm=norm, shading="flat",
+                          rasterized=False, edgecolors="face" if width else "none",
+                          linewidth=width)
+        fig.savefig(OUT/f"{filename}.pdf", metadata=PDF_META)
 
 
 if __name__ == "__main__":
