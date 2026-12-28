@@ -1,6 +1,10 @@
 # CPU117 六级与七级 RISC-V 处理器
 
-CPU117 是面向第十届全国大学生集成电路创新创业大赛“叩持”企业命题设计的 32 位单发射、顺序执行处理器。六级参赛版采用两级访存和动态分支预测。七级版将取指拆分为请求和返回两级，使指令存储器与数据存储器均在时钟上升沿采样请求。七级版在赛题要求的 16 条指令基础上增加 XORI、SLLI、SRLI 和 SRAI，共支持 [20 条 RV32I 指令](seven/README.md#指令集与源操作数)。
+CPU117 是面向第十届全国大学生集成电路创新创业大赛“叩持”企业命题设计的 32 位单发射、顺序执行处理器。六级参赛版采用两级访存和动态分支预测。赛后重构的七级版将取指拆分为请求和返回两级，使指令存储器与数据存储器均在时钟上升沿采样请求。七级版在赛题要求的 16 条指令基础上增加 XORI、SLLI、SRLI 和 SRAI，共支持 [20 条 RV32I 指令](seven/README.md#指令集与源操作数)。
+
+**六级参赛版 · TSMC 65 nm LP**　团队用 Synopsys VCS 做 RTL 仿真，用 Verdi 调试波形，用 Design Compiler（DC）做逻辑综合，后端物理设计使用 Cadence Innovus。[参赛报告](docs/design_report.pdf)第 5 节的 5.75 ns 是 DC 综合时钟约束。
+
+**七级重构版 · SKY130 HD**　赛后使用 Icarus Verilog 验证功能，使用 Yosys 和 ABC 综合、OpenROAD 布局布线、OpenSTA 分析时序。下文的 80 MHz 约束和[布线后结果](seven/results/metrics.json)对应这一版。
 
 | 版本 | 源码与顶层 | 适用范围 |
 |---|---|---|
@@ -11,7 +15,7 @@ CPU117 是面向第十届全国大学生集成电路创新创业大赛“叩持�
 
 **设计资料**　[六级参赛文档](docs/competition.md)　[七级接口与验证](seven/README.md)　[七级报告（Word）](docs/CPU117-seven-stage.docx)　[LaTeX 源稿](docs/CPU117-seven-stage.tex)　[独立编译包](docs/CPU117-LaTeX.zip)
 
-## 1. 功能验证
+## 1. 本地复现与功能验证
 
 在仓库根目录执行以下命令。环境需要 Python 3、Icarus Verilog 及 Yosys。Python 依赖版本见 [requirements.txt](seven/test/requirements.txt)。
 
@@ -231,9 +235,11 @@ BNE 执行 180 次，前 179 次跳转，最后一次退出循环。预测器按
 
 | 项目 | 六级参赛版 | 七级版 |
 |---|---|---|
-| 工艺与阶段 | 原报告的 65 nm LP 逻辑综合 | SKY130HD 布线后静态时序分析 |
-| 工具 | Design Compiler | Yosys、ABC、OpenROAD、OpenSTA、KLayout |
+| 工艺 | TSMC 65 nm LP | SKY130 HD |
+| 逻辑综合 | Synopsys Design Compiler | Yosys、ABC |
+| 物理设计 | Cadence Innovus（参赛报告所述流程） | OpenROAD、KLayout |
+| 时序数据来源 | DC 综合报告 | OpenSTA 布线后静态时序分析 |
 | 时钟约束 | 5.75 ns，约 174 MHz | 12.50 ns，80 MHz |
 | 结果依据 | [竞赛资料](docs/competition.md)、[综合脚本](synth/dc_synth.tcl) | [实现指标](seven/results/metrics.json)、[布线后网表验证](seven/results/route.txt) |
 
-七级核心在 1.80 V、25 °C 典型工艺角下，提取互连寄生参数后的最小建立裕量为 +1.49543 ns，最小保持裕量为 +0.212162 ns。设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）通过。两组时钟约束对应不同工艺、存储器边界和分析阶段，不能据此推算取指分级带来的频率增益。
+七级核心在 1.80 V、25 °C 典型工艺角下，提取互连寄生参数后的最小建立裕量为 +1.49543 ns，最小保持裕量为 +0.212162 ns。设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）通过。要单独评估取指分级带来的频率变化，需要在相同工艺、存储器边界和分析阶段下比较两版设计。

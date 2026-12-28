@@ -1,5 +1,17 @@
 # 六级竞赛版
 
+## 参赛环境 · TSMC 65 nm LP
+
+[比赛技术报告](design_report.pdf)记录了六级处理器的设计流程。
+
+| 阶段 | 工具 | 工作内容 |
+|---|---|---|
+| RTL 仿真与调试 | Synopsys VCS、Verdi | 运行定向指令测试，检查寄存器写回和分支跳转波形 |
+| 逻辑综合 | Synopsys Design Compiler（DC） | 将 RTL 映射到 TSMC 65 nm LP 标准单元，按 5.75 ns 时钟约束检查时序 |
+| 后端物理设计 | Cadence Innovus | 布局布线与时序优化 |
+
+本文引用的时序数值取自原报告第 5 节的 DC 综合结果。下方的 Icarus Verilog 命令用于赛后回放原始程序。
+
 ## 提交文件与模块
 
 提交包内的 `CPU117/riscv.v` 对应 [legacy/riscv_singlefile.v](../legacy/riscv_singlefile.v)。Windows 提交原件共 26,646 字节，使用 CRLF 换行，SHA-256 为 `6aee501e67f716bce6295b827823cb392eec56c893942e32ff9eb21a4f3623b3`。Git 工作区通过 `.gitattributes` 指定其换行格式。
