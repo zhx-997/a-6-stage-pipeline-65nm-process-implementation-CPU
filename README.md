@@ -2,14 +2,22 @@
 
 CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛题的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版将取指拆为两级，指令和数据端口均在上升沿采样。
 
-[流水线](#流水线架构) · [分支恢复](#分支误判与恢复) · [版图](#七级核心的局部布线) · [波形](#六级模块与信号) · [周期](#赛题程序与周期对照) · [验证](#本地复现与功能验证)
+[逐步回放包](docs/CPU117-LW.zip) · [六级](#六级参赛版) · [七级](#七级同步取指) · [分支恢复](#分支误判与恢复) · [验证](#本地复现与功能验证)
+
+## 一条 LW 指令的片上走线
+
+赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器读出 `x29 = 76`，加上偏移量 4，访问字节地址 `0x50`，将第 20 号存储字中的 171 写入 `x28`。
 
 <picture>
-  <source media="(max-width: 700px)" srcset="seven/figures/load-use-compact.gif">
-  <img src="seven/figures/load-use.gif" alt="七级流水线第 575 至 583 拍。LW 和 BEQ 相邻执行，BEQ 在 ID 等待一拍，MEM2 将读数 171 前递至 EX">
+  <source media="(max-width: 700px)" srcset="seven/figures/chip-lw-compact.gif">
+  <img src="seven/figures/chip-lw.gif" alt="六级与七级执行同一条 LW 指令时，取指、读寄存器、地址计算、访存和写回所对应的物理走线与总线值">
 </picture>
 
-**七级流水线的加载前递**　蓝色的 `lw` 从地址 `0x50` 读取 171，橙色的 `beq` 在译码级停顿一拍。第 580 拍，BEQ 使用 MEM2 前递的 171 完成比较。第 581 拍，LW 将 171 写回 `x28`。[逐周期说明与波形](seven/README.md#加载相关时序)
+**两幅图按操作对齐。** 青色和黄色分别表示该信号位采样时的逻辑 0 和 1。方块标出接口引脚，圆点标出寄存器单元，图下方按高位到低位排列总线各位。每帧只突出当前观测信号，其他流水级仍可并行工作。
+
+**版图来源**　六级图由参赛 RTL 使用 Nangate45 示例库重新布局布线，参赛原工艺为 TSMC 65 nm LP。七级图取自本工程的 SKY130 HD 最终版图。两版均将指令和数据存储器置于核外，按各自的版图尺寸绘制。[信号与版图的对应方法](synth/illustration/README.md)
+
+**逐步回放**　解压[离线演示包](docs/CPU117-LW.zip)，用浏览器打开 `CPU117-LW.html`。左右方向键切换观测点，空格控制播放。切换六级和七级时，模块图和片上走线保持在同一操作。
 
 | 版本 | 源码与顶层 | 工艺与时钟约束 |
 |---|---|---|
@@ -30,6 +38,13 @@ CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛�
 
 原报告记录了单周期和五级两种前期架构。单周期实现要求一条加载指令在同一周期内完成取指、译码、地址计算、读存储器和写回。五级版将这些操作分级执行，采用数据前递和静态不跳转策略。六级版进一步拆分访存，并引入 8 项分支目标缓存（BTB）和单比特分支历史表（BHT）。
 
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/lw-6stage-compact.gif">
+  <img src="seven/figures/lw-6stage.gif" alt="六级流水线第 572 至 577 拍，逐级显示 LW 的输入、模块运算、输出与下一上升沿锁存的结果">
+</picture>
+
+第 572 拍，IM 在下降沿读取第 32 号指令字 `0x004EAE03`。第 576 拍，读数 `RD = 171` 一路前递给 BEQ，另一路由 `DR_WB` 锁存。第 577 拍，写回选择器根据 `WDSel_WB = 01` 选中 `DR_WB`，寄存器堆在随后的上升沿写入 `x28`。[六级信号记录](docs/competition.md#单条加载指令的执行过程)
+
 ### 七级同步取指
 
 ![七级数据通路，在 PC 和 IM 之间增加 IF1/IF2 边界](seven/figures/pipeline.svg)
@@ -41,9 +56,27 @@ CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛�
 | 存储器读出时间预算 | 半个周期（50% 占空比） | 一个周期 |
 | 预测错误后 EX 无有效指令的周期数 | 2 | 3 |
 
-七级新增 `IF1/IF2` 寄存器，保存请求时的 PC 和预测结果。执行级以后的两级访存和写回结构保持不变。WB 至 RF 的写回通路与 [MEM2 至 EX 的前递通路](seven/figures/load-path.svg)分别承担寄存器更新和操作数供应。总图的 [TikZ 源文件](seven/figures/tex/pipeline.tex)可独立编译。
+七级新增 `IF1/IF2` 寄存器，保存请求时的 PC 和预测结果。访存仍分为请求和返回两级，加载数据的选择提前到 MEM2。WB 至 RF 的写回通路与 [MEM2 至 EX 的前递通路](seven/figures/load-path.svg)分别承担寄存器更新和操作数供应。总图的 [TikZ 源文件](seven/figures/tex/pipeline.tex)可独立编译。
 
 七级版在赛题要求的 16 条指令基础上增加 XORI、SLLI、SRLI 和 SRAI，共支持 [20 条 RV32I 指令](seven/README.md#指令集与源操作数)。
+
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/lw-7stage-compact.gif">
+  <img src="seven/figures/lw-7stage.gif" alt="七级流水线第 575 至 581 拍，跟踪同一条 LW 从取指请求、指令返回到 x28 写回的全过程">
+</picture>
+
+第 575 拍，IF1 发出字下标 32。第 576 拍，IF2 把返回的指令与 `f_pc = 0x2080` 配对。第 580 拍，`q_load = 1`，MEM2 选择 `dm_rdata` 作为 `m2_value`。第 581 拍，写回端给出 `retire_rd = 28` 和 `retire_data = 171`。[七级信号记录](seven/README.md#单条加载指令的执行过程)
+
+两段模块动画的底栏标注下一上升沿的仿真时刻。六级测试台周期为 10 ns，七级为 12.50 ns。各版均以复位释放后的首个下降沿为第 1 拍。
+
+### 加载结果的前递
+
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/load-use-compact.gif">
+  <img src="seven/figures/load-use.gif" alt="七级流水线第 575 至 583 拍。LW 和 BEQ 相邻执行，BEQ 在 ID 等待一拍，MEM2 将读数 171 前递至 EX">
+</picture>
+
+蓝色标记追踪 LW，橙色标记追踪紧随其后的 BEQ。第 578 拍检测到加载依赖，BEQ 在译码级停顿一拍。第 580 拍，EX 通过前递通路取得 171，在 `x28` 写回前完成比较。[逐周期说明与波形](seven/README.md#加载相关时序)
 
 ### 分支误判与恢复
 

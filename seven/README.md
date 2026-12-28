@@ -4,7 +4,7 @@ CPU117 七级版采用 32 位定长指令、单发射和顺序提交，支持 20
 
 [处理器核](rtl/riscv7.sv)　[仿真顶层](sim/riscv.sv)　[技术文档（Word）](../docs/CPU117-seven-stage.docx)　[LaTeX 源稿](../docs/CPU117-seven-stage.tex)　[独立编译包](../docs/CPU117-LaTeX.zip)　[六级与七级对照](../README.md)
 
-**动画与数据**　[相邻加载与前递](#加载相关时序)　·　[六级与七级分支恢复](#两版分支恢复时序)　·　[局部金属互连](#峰值单元的局部布线)　·　[生成动画](#生成-readme-动画)
+**动画与数据**　[单条 LW](#单条加载指令的执行过程) · [片上走线](../README.md#一条-lw-指令的片上走线) · [加载前递](#加载相关时序) · [分支恢复](#两版分支恢复时序) · [局部布线](#峰值单元的局部布线) · [离线回放](../docs/CPU117-LW.zip) · [生成动画](#生成-readme-动画)
 
 ## 1. 总体架构
 
@@ -21,6 +21,27 @@ CPU117 七级版采用 32 位定长指令、单发射和顺序提交，支持 20
 | MEM1 访存请求 | `m_pc`、`m_valid` | 驱动数据口地址、写数据和读写使能 |
 | MEM2 访存返回 | `q_pc`、`q_valid` | 在存储器读数和执行结果之间选择 `m2_value` |
 | WB 写回 | `retire_pc`、`retire_valid` | 按程序顺序提交，对非零目的寄存器执行写入 |
+
+### 单条加载指令的执行过程
+
+<picture>
+  <source media="(max-width: 700px)" srcset="figures/lw-7stage-compact.gif">
+  <img src="figures/lw-7stage.gif" alt="七级 LW 从第 575 拍 IF1 发出请求到第 581 拍 WB 提交，逐级显示输入、控制信号、输出和锁存时刻">
+</picture>
+
+以下信号均属于赛题地址 `0x2080` 的 `lw x28, 4(x29)`。周期号对应测试台的下降沿采样点，最右列给出下一上升沿的仿真时刻。图中连线上的移动标记表示信号传递方向。
+
+| 周期 | 流水级 | 本级输入与操作 | 上升沿交接 |
+|---:|---|---|---|
+| 575 | IF1 | `im_addr = 32`，`im_read = 1`，预测顺序执行至 `0x2084` | 7231.25 ns，IM7 采样地址，保存 PC 和预测值 |
+| 576 | IF2 | `im_data = 0x004EAE03`，`f_pc = 0x2080` | 7243.75 ns，指令和地址进入 ID |
+| 577 | ID | `decode7` 给出 `rd = 28`、`imm = 4`，`regfile7` 读出 76 | 7256.25 ns，锁存 `x_a`、`x_imm` 和 `x_rd` |
+| 578 | EX | `execute7` 计算字节地址 80，`stall = 1` | 7268.75 ns，LW 进入 MEM1，后续 BEQ 保留在 ID |
+| 579 | MEM1 | `dm_addr = 20`，`dm_read = 1`，`dm_write = 0` | 7281.25 ns，DM7 采样读请求 |
+| 580 | MEM2 | `q_load = 1`，`m2_value = 171`，通过 `sel_b = 0010` 前递给 BEQ | 7293.75 ns，`w_data` 锁存 171 |
+| 581 | WB | `retire_valid = 1`，`retire_rd = 28`，`retire_data = 171` | 7306.25 ns，寄存器堆写入 `x28` |
+
+[六级参赛版](../docs/competition.md#单条加载指令的执行过程)在 WB 通过 `WDSel_WB` 选择加载数据。七级在 MEM2 已完成选择，因此读数据可以同时送往 EX 比较器和写回寄存器。
 
 ### 处理器接口
 
@@ -379,7 +400,7 @@ python3 seven/figures/physical.py --gds build/orfs/results/sky130hd/cpu117/base/
 
 ### 生成 README 动画
 
-三段动画由 [SVG 绘制与 GIF 导出脚本](figures/motion.py)生成。关键帧以独立 SVG 保存到 `seven/figures/build/`，供逐拍、逐层检查。GIF 的停留时长用于阅读标注，连线上移动的标记表示数据方向。实际周期以 VCD 的下降沿采样值为准。
+[绘图脚本](figures/motion.py)将关键帧以独立 SVG 保存到 `seven/figures/build/`。模块动画以 VCD 的下降沿采样值确定当前流水级，底栏注明下一上升沿的交接时刻。GIF 帧间隔只控制演示速度。
 
 **流水线与分支恢复**　运行环境需安装 Noto Sans SC 常规与粗体字体。STIXGeneral 和 DejaVu Sans Mono 由 Matplotlib 提供。先在独立工作副本中执行第 4 节的 RTL 仿真，生成 `build/contest.vcd`。以下命令从仓库根目录执行。
 
@@ -388,10 +409,13 @@ set -e
 python3 -m pip install matplotlib Pillow svgwrite==1.4.3 resvg-py==0.6.0 vcdvcd==2.6.0
 iverilog -g2012 -s trace_six -o build/trace_six.vvp legacy/riscv_singlefile.v sim/tb_six.sv seven/figures/trace_six.sv
 vvp build/trace_six.vvp
+python3 seven/figures/instruction.py --six build/six.vcd --seven build/contest.vcd
 python3 seven/figures/replay.py --vcd build/contest.vcd --six build/six.vcd --figure both
 ```
 
-[六级观测模块](figures/trace_six.sv)复用原测试台，记录控制单元信号。[回放脚本](figures/replay.py)检查加载依赖、前递值、纠正地址及提交时刻，输出 [load-use.gif](figures/load-use.gif) 和 [recovery.gif](figures/recovery.gif)。完整工程归档已提供七级 RTL 波形，可将 `--vcd` 的输入路径指定为 `build/waveforms/contest.vcd`。
+[六级观测模块](figures/trace_six.sv)复用原测试台，记录数据通路、控制单元、存储器接口和 `x28` 的变化。[单指令脚本](figures/instruction.py)检查两版各级数据与时钟沿，生成 [六级](figures/lw-6stage.gif)和[七级](figures/lw-7stage.gif)动画。[流水线回放脚本](figures/replay.py)输出 [加载前递](figures/load-use.gif)和[分支恢复](figures/recovery.gif)动画。完整归档中的七级 RTL 波形为 `build/waveforms/contest.vcd`，可直接作为上述 `--seven` 和 `--vcd` 的输入。
+
+**片上走线**　[物理回放流程](../synth/illustration/README.md)使用两版的最终 DEF、GDS、门级网表和门级波形。[走线图](figures/chip-lw.gif)按操作对齐，六级在第 572 拍同时给出取指地址和返回指令，七级把这两项拆分到第 575、576 拍。
 
 **金属层与静态压降**　[图层脚本](figures/layers.py)读取第 6 节生成的 GDS、对应的 `readback/VDD.csv`、`readback/VSS.csv` 及 [40 × 40 压降网格](figures/data/drop.csv)，按归档校验值核对版图后导出 [metal.gif](figures/metal.gif)。
 
@@ -401,4 +425,4 @@ python3 -m pip install gdstk==1.0.3
 python3 seven/figures/layers.py --gds build/orfs/results/sky130hd/cpu117/base/6_final.gds
 ```
 
-两个脚本默认同时生成横版和竖版。竖版文件名以 `-compact.gif` 结尾，供窄屏排版使用。指定 `--layout wide` 或 `--layout compact` 可单独生成一种尺寸。指定 `--keys-only` 仅生成静态关键帧。
+各动画脚本默认同时生成横版和竖版。竖版文件名以 `-compact.gif` 结尾，供窄屏排版使用。指定 `--layout wide` 或 `--layout compact` 可单独生成一种尺寸。指定 `--keys-only` 仅生成静态关键帧。

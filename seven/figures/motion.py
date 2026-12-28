@@ -79,10 +79,12 @@ class Plate:
     def svg(self):
         return self.doc.tostring()
 
+    def png(self, scale=SCALE):
+        return resvg_py.svg_to_bytes(svg_string=self.svg(),width=round(self.width*scale),
+                                     skip_system_fonts=True,font_data=fonts())
+
     def render(self, scale=SCALE):
-        png=resvg_py.svg_to_bytes(svg_string=self.svg(),width=round(self.width*scale),
-                                  skip_system_fonts=True,font_data=fonts())
-        return Image.open(BytesIO(png)).convert("RGB")
+        return Image.open(BytesIO(self.png(scale))).convert("RGB")
 
 
 def ease(t):
@@ -101,18 +103,21 @@ def export(name, frames, keys_only=False, reserved=()):
             keys.append(len(entries))
         if keys_only and key is None:
             continue
-        page=drawing.render()
+        # Keep frames compressed until their shared palette is ready.
+        png=drawing.png()
         if key is not None:
+            page=Image.open(BytesIO(png)).convert("RGB")
             w=min(drawing.width,900)
             page.resize((w,round(w*page.height/page.width)),Image.Resampling.LANCZOS).save(directory/f"{key}.png")
         if ms<=0 or ms%10:
             raise ValueError("GIF durations must be positive multiples of 10 ms")
-        entries.append((page,ms))
+        entries.append((png,ms))
     if keys_only:
         return
     swatches = Image.new("RGB",(540,144*len(keys)),WHITE)
     for j,i in enumerate(keys):
-        swatches.paste(entries[i][0].resize((540,144),Image.Resampling.NEAREST),(0,j*144))
+        page=Image.open(BytesIO(entries[i][0])).convert("RGB")
+        swatches.paste(page.resize((540,144),Image.Resampling.NEAREST),(0,j*144))
     slots=256-len(reserved)
     palette=swatches.quantize(colors=slots,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
     # Preserve the paper white and reserve an evenly sampled scale on the IR map.
@@ -121,7 +126,8 @@ def export(name, frames, keys_only=False, reserved=()):
         if min(rgb[i:i+3])>246:
             rgb[i:i+3]=[255,255,255]
     palette.putpalette(rgb+[v for color in reserved for v in ImageColor.getrgb(color)])
-    indexed=[im.quantize(palette=palette,dither=Image.Dither.NONE) for im,_ in entries]
+    indexed=[Image.open(BytesIO(png)).convert("RGB").quantize(palette=palette,dither=Image.Dither.NONE)
+             for png,_ in entries]
     delays=[ms for _,ms in entries]
     path=HERE/f"{name}.gif"
     indexed[0].save(path,save_all=True,append_images=indexed[1:],duration=delays,

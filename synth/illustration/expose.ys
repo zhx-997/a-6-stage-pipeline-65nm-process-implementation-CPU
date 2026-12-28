@@ -1,0 +1,16 @@
+# Extract the competition core without resynthesizing the two SRAM arrays as flip-flops.
+read_verilog legacy/riscv_singlefile.v
+hierarchy -check -top riscv
+select -assert-count 1 riscv/c:U_IM
+select -assert-count 1 riscv/c:U_DM
+expose -evert -sep _ riscv/c:U_IM riscv/c:U_DM
+delete -output riscv/w:U_IM_clk riscv/w:U_DM_clk
+expose riscv/w:WD riscv/w:WR_WB riscv/w:RFWrite_WB
+rename -top riscv6_view
+hierarchy -check -top riscv6_view
+proc
+# The original RF module includes simulation-only register dumps.
+delete t:$print
+opt_clean
+check -assert
+write_verilog -noattr build/six-view/core.v

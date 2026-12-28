@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>CPU117 · LW 指令与片上走线</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f4;color:#16232f;font:16px/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #bdcbd5;border-radius:5px;padding:.48em .94em}
+button:hover{border-color:#075ca9;color:#075ca9}
+button:focus-visible{outline:3px solid #db8631;outline-offset:2px}
+button[aria-pressed=true],#play{background:#075ca9;color:#fff;border-color:#075ca9}
+main{max-width:1190px;margin:auto;padding:23px 28px}
+header,.bar,.buttons,.versions,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:24px;letter-spacing:.02em}h2{font-size:21px}
+code,.logic header span,.meta{font-family:"Cascadia Mono",Consolas,monospace}
+.meta{color:#506477;font-size:15px;margin-top:5px}
+.versions{gap:5px}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 12px}
+nav button{padding:9px 2px;line-height:1.35}
+nav small{font:14px/1.6 Consolas,monospace;display:block;opacity:.84}
+.scene{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+[hidden]{display:none!important}
+.logic,.physical{border-radius:8px;overflow:hidden}
+.logic{display:flex;flex-direction:column;justify-content:space-between;padding:21px 24px;border:1px solid #d0dbe3;background:white}
+.logic header{border-bottom:1px solid #bdcbd5;padding-bottom:12px}
+.logic header span{font-size:18px;color:#075ca9;font-weight:600}
+svg{display:block;max-width:100%;height:auto}
+svg text[font-family="Noto Sans SC"]{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+svg text[font-family="STIXGeneral"]{font-family:"STIXGeneral","Times New Roman",serif}
+svg text[font-family="DejaVu Sans Mono"]{font-family:"DejaVu Sans Mono","Cascadia Mono",Consolas,monospace}
+.logic svg{margin:12px auto;width:100%}
+.physical{display:grid;align-content:center;background:#101b2a}
+.physical svg{width:100%}
+dl{display:grid;grid-template-columns:66px auto;border-top:1px solid #d7e2eb}
+dt,dd{padding:9px 1px;border-bottom:1px solid #d7e2eb}
+dt{font-weight:600;color:#345679}
+.capture{border-left:3px solid #007260;background:#e9f6f4;padding:10px 14px;margin-top:14px}
+.capture b{font-size:15px;color:#006855}
+.capture p{margin-top:3px}
+.bar{margin:15px 0 11px}
+.buttons{gap:6px}.buttons button{min-width:86px}
+.legend{gap:12px;font-size:14px;color:#41576b}
+.legend i{height:12px;width:17px;display:inline-block;vertical-align:middle;margin-right:5px}
+footer{font-size:14px;line-height:1.75;color:#475f73;border-top:1px solid #c2cfd8;padding-top:8px}
+@media(max-width:780px){
+ main{padding:14px}h1{font-size:20px}header{gap:8px}.meta{font-size:13px}
+ .scene{grid-template-columns:1fr}.logic{padding:15px}
+ nav{grid-template-columns:repeat(4,1fr);font-size:14px}nav small{font-size:12px}
+ .bar{margin:12px 0}.buttons button{min-width:78px}
+ .legend{gap:8px;font-size:13px}.logic header span{font-size:15px}h2{font-size:18px}
+ dl{grid-template-columns:48px auto;font-size:14px}dt,dd{padding:6px 1px}
+ .logic svg{margin:10px auto}.capture{font-size:14px;margin-top:12px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true"><defs id="routing"></defs></svg>
+<main>
+ <header>
+  <div><h1>CPU117 · 单指令回放</h1>
+   <p class="meta">lw x28, 4(x29)　 PC 0x2080　 0x004EAE03</p></div>
+  <div class="versions" aria-label="流水线版本">
+   <button data-version="6" aria-pressed="true">六级</button>
+   <button data-version="7" aria-pressed="false">七级</button>
+  </div>
+ </header>
+ <nav aria-label="选择观测点"></nav>
+ <div class="bar">
+  <div class="buttons">
+   <button id="back">上一步</button>
+   <button id="play">播放</button>
+   <button id="next">下一步</button>
+  </div>
+  <div class="legend"><span><i style="background:#3ad9ff"></i>逻辑 0</span><span><i style="background:#ffcd52"></i>逻辑 1</span><span>■ 接口引脚</span><span>● 寄存器位置</span></div>
+ </div>
+ <div id="scenes" aria-live="polite"></div>
+ <footer>
+  <p id="process"></p>
+  <p>两版按操作对齐。六级的取指地址与指令字同属第 572 拍。空格播放或暂停，左右方向键逐步切换。</p>
+ </footer>
+</main>
+<script>
+"use strict"
+const byId=id=>document.getElementById(id)
+const versions=[...document.querySelectorAll('[data-version]')]
+const pages=[...document.querySelectorAll('.scene')]
+const labels=['取指地址','指令返回','读出基址','地址计算','访存请求','读数前递','写回 x28']
+let depth=6, current=0, timer=null
+const buttons=labels.map((text,i)=>{
+  const b=document.createElement('button')
+  b.append(text,document.createElement('small'))
+  b.onclick=()=>{stop(); show(i)}
+  document.querySelector('nav').append(b)
+  return b
+})
+function show(index){
+  current=(index+labels.length)%labels.length
+  const id=i=>'v'+depth+'-'+i
+  for(const page of pages) page.hidden=page.id!==id(current)
+  for(const b of versions) b.setAttribute('aria-pressed',Number(b.dataset.version)===depth)
+  buttons.forEach((b,i)=>{
+    const row=byId(id(i)).dataset
+    b.querySelector('small').textContent=row.stage+' · '+row.cycle
+    b.setAttribute('aria-pressed',i===current)
+  })
+  byId('process').textContent=depth===6 ?
+   '六级采用参赛 RTL 和 10 ns 仿真时钟。片上走线取自赛后独立生成的 Nangate45 演示版，参赛工艺为 TSMC 65 nm LP。' :
+   '七级采用 12.50 ns 仿真时钟。片上走线取自 SKY130 HD 最终布线，逻辑值来自零延迟门级仿真。'
+}
+function stop(){clearInterval(timer);timer=null;byId('play').textContent='播放'}
+function play(){
+  if(timer!==null){stop();return}
+  if(current===labels.length-1) show(0)
+  byId('play').textContent='暂停'
+  timer=setInterval(()=>{show(current+1);if(current===labels.length-1)stop()},3350)
+}
+for(const b of versions)b.onclick=()=>{stop();depth=Number(b.dataset.version);show(current)}
+byId('back').onclick=()=>{stop();show(current-1)}
+byId('next').onclick=()=>{stop();show(current+1)}
+byId('play').onclick=play
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();stop();show(current+(e.key==='ArrowRight'?1:-1))
+  } else if(e.code==='Space'){
+    e.preventDefault()
+    if(!e.repeat)play()
+  }
+})
+show(0)
+</script>
+</body></html>

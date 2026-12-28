@@ -20,6 +20,26 @@
 
 赛题的 16 条指令为 ADD、SUB、AND、OR、XOR、SLL、SRL、SRA、ADDI、ORI、LW、SW、BEQ、BNE、JAL、JALR。原件中 I 型指令的部分扩展编码与标准编码有差异，尤其是 XORI 和 SLLI。这里保留提交逻辑，下面的检验范围为赛题程序实际执行的指令。
 
+## 单条加载指令的执行过程
+
+<picture>
+  <source media="(max-width: 700px)" srcset="../seven/figures/lw-6stage-compact.gif">
+  <img src="../seven/figures/lw-6stage.gif" alt="六级 LW 逐级执行。地址 0x2080，指令字 0x004EAE03，写回 x28 的值为 171">
+</picture>
+
+以 `lw x28, 4(x29)` 为例。表中的周期按 [tb_six](../sim/tb_six.sv) 的下降沿编号，右列给出紧接的上升沿。测试台周期为 10 ns，参赛综合的时钟约束见[原报告](design_report.pdf)第 5 节。
+
+| 周期 | 流水级 | 本级输入与操作 | 上升沿交接 |
+|---:|---|---|---|
+| 572 | IF | `PC = 0x2080`，IM 在下降沿读取第 32 号字 | 5755 ns，IR 锁存 `0x004EAE03` |
+| 573 | ID | `rs1 = 29`、`rd = 28`，寄存器堆读出 76，EXT 将立即数扩展为 4 | 5765 ns，锁存基址、偏移量和控制位 |
+| 574 | EX | ALU 计算 `76 + 4 = 80`，检测到 BEQ 依赖 `x28` | 5775 ns，地址进入 MEM1，ID 保留 BEQ |
+| 575 | MEM1 | `ALU_result_r[11:2] = 20`，`DMCtrl_MEM = 0` | 5785 ns，DM 采样读地址 |
+| 576 | MEM2 | `RD = 171`，`forwardB_data` 将读数前递给 BEQ | 5795 ns，`DR_WB` 锁存 171 |
+| 577 | WB | `WDSel_WB = 01`，`WR_WB = 28`，`RFWrite_WB = 1` | 5805 ns，`x28` 更新为 171 |
+
+[两版片上走线](../README.md#一条-lw-指令的片上走线)中的六级图使用 Nangate45 示例库进行赛后演示，布局数据与上述参赛工艺记录分开保存。
+
 ## 回放 37 个机器字
 
 在仓库根目录用 Icarus Verilog 分别编译两套源码。测试台将第 37 号字设为原地跳转，避免完成后的取指引入额外寄存器写入。原始 0 至 36 号机器字保持不变。
