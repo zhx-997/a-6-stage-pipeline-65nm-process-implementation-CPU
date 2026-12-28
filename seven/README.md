@@ -4,6 +4,8 @@ CPU117 七级版采用 32 位定长指令、单发射和顺序提交，支持 20
 
 [处理器核](rtl/riscv7.sv)　[仿真顶层](sim/riscv.sv)　[技术文档（Word）](../docs/CPU117-seven-stage.docx)　[LaTeX 源稿](../docs/CPU117-seven-stage.tex)　[独立编译包](../docs/CPU117-LaTeX.zip)　[六级与七级对照](../README.md)
 
+**动画与数据**　[相邻加载与前递](#加载相关时序)　·　[六级与七级分支恢复](#两版分支恢复时序)　·　[局部金属互连](#峰值单元的局部布线)　·　[生成动画](#生成-readme-动画)
+
 ## 1. 总体架构
 
 ![七级流水线数据通路与六组级间寄存器](figures/pipeline.svg)
@@ -121,6 +123,13 @@ sw   x2, 12(x0)
 
 赛题末尾的 `lw x28, 4(x29)` 与 `beq x27, x28, +16` 存在相邻加载依赖。LW 的有效字节地址为 `76 + 4 = 80`，对应字下标 20。BEQ 需要该地址返回的数值 171。
 
+<picture>
+  <source media="(max-width: 700px)" srcset="figures/load-use-compact.gif">
+  <img src="figures/load-use.gif" alt="七级指令流与周期表。第 578 和 579 拍 BEQ 均在 ID，第 580 拍使用 MEM2 返回的 171">
+</picture>
+
+蓝色标记追踪 `0x2080` 的 LW，橙色标记追踪 `0x2084` 的 BEQ。图下方标出当前周期。IF1 只显示有效请求，其他级只显示有效指令。红线划去即将被冲刷的地址。第 581、582 拍 BEQ 依次通过 MEM1、MEM2，期间不发起数据存储器访问。
+
 ![MEM2 返回数据分别送到写回寄存器和 EX 的比较端口](figures/load-path.svg)
 
 加载指令进入 MEM2 时，`m2_value` 直接选择 `dm_rdata`。实线路径经 M2/WB 寄存器进入写回级，红色虚线路径在同一周期把返回值送至 EX 的 `b` 端。两条路径相差一个时钟沿。
@@ -156,6 +165,17 @@ sw   x2, 12(x0)
 | 567 | BNE 退出循环 | `0x2058` | `0x2064` |
 | 574 | JAL 跨过三个填充字 | `0x2074` | `0x2080` |
 | 580 | BEQ 比较加载结果 | `0x2088` | `0x2094` |
+
+### 两版分支恢复时序
+
+<picture>
+  <source media="(max-width: 700px)" srcset="figures/recovery-compact.gif">
+  <img src="figures/recovery.gif" alt="以 EX 检测出误判的周期 T 为基准，目标指令在六级的 T+3 和七级的 T+4 进入 EX">
+</picture>
+
+两版均将循环退出时的 BNE 误判为跳转。以 EX 纠正地址的周期为 `T`，下一拍从 `0x2064` 重新取指。六级在第 565 拍检测到误判，第 568 拍恢复执行。七级在第 567 拍检测到误判，第 571 拍恢复执行。新增的 IF2 将 EX 的空闲区间从两拍延长至三拍。
+
+六级冲刷时清零级间 PC，并向 IR 写入 `0x00000013`。七级清除有效位，数据寄存器仍可能保留旧值。图中按各自的控制信号判定空闲，横向对齐的是相对周期。
 
 ### 停顿、冲刷与异常优先级
 
@@ -278,6 +298,17 @@ OpenSTA 使用布线后网表执行赛题程序产生的 7.425 µs 零延迟波�
 
 每个实例的压降为 `1.80 V − (VDD − VSS)`，两个电压按实例名配对。图中 40 × 40 个网格分别取各区域内的最大压降，色标从深紫到亮黄，对应 0–360 µV。红圈处的最大静态压降为 333 µV，最低有效供电为 1.799667 V。中位数 29 µV 和第 95 百分位 84 µV 均按全部单元统计。
 
+### 峰值单元的局部布线
+
+<picture>
+  <source media="(max-width: 700px)" srcset="figures/metal-compact.gif">
+  <img src="figures/metal.gif" alt="静态压降峰值周围的 40 × 24 微米区域，依次隐藏并恢复五层金属和相邻层间的过孔">
+</picture>
+
+供电分析中，最低有效供电单元的 VDD、VSS 端口坐标中点为 `(247.48, 254.32) µm`。局部布线图以该点为中心，从 `6_final.gds` 截取宽 40 µm、高 24 µm 的区域。两图均以版图左下角为坐标原点，横轴向右、纵轴向上。
+
+局部布线图上方标出当前显示的金属层范围，白色方块为可见金属层之间的过孔。切换可见层时，压降图保持不变。金属层与过孔按 [SKY130 图层定义](https://skywater-pdk.readthedocs.io/en/main/rules/layers.html)选取，分别使用 `68/20` 至 `72/20` 和 `68/44` 至 `71/44`。
+
 ## 6. 实现流程与输出文件
 
 在包含 SKY130HD、Kepler Formal 和 KLayout Python 包的 OpenROAD-flow-scripts 环境中，将 `ORFS_ROOT` 设为工具工程根目录。工程和工具路径应避免空格。安装第 4 节中的依赖，确保 `iverilog`、`vvp` 可执行，在 CPU117 仓库根目录运行以下命令。
@@ -345,3 +376,29 @@ set -e
 python3 -m pip install gdstk==1.0.3
 python3 seven/figures/physical.py --gds build/orfs/results/sky130hd/cpu117/base/6_final.gds
 ```
+
+### 生成 README 动画
+
+三段动画由 [SVG 绘制与 GIF 导出脚本](figures/motion.py)生成。关键帧以独立 SVG 保存到 `seven/figures/build/`，供逐拍、逐层检查。GIF 的停留时长用于阅读标注，连线上移动的标记表示数据方向。实际周期以 VCD 的下降沿采样值为准。
+
+**流水线与分支恢复**　运行环境需安装 Noto Sans SC 常规与粗体字体。STIXGeneral 和 DejaVu Sans Mono 由 Matplotlib 提供。先在独立工作副本中执行第 4 节的 RTL 仿真，生成 `build/contest.vcd`。以下命令从仓库根目录执行。
+
+```sh
+set -e
+python3 -m pip install matplotlib Pillow svgwrite==1.4.3 resvg-py==0.6.0 vcdvcd==2.6.0
+iverilog -g2012 -s trace_six -o build/trace_six.vvp legacy/riscv_singlefile.v sim/tb_six.sv seven/figures/trace_six.sv
+vvp build/trace_six.vvp
+python3 seven/figures/replay.py --vcd build/contest.vcd --six build/six.vcd --figure both
+```
+
+[六级观测模块](figures/trace_six.sv)复用原测试台，记录控制单元信号。[回放脚本](figures/replay.py)检查加载依赖、前递值、纠正地址及提交时刻，输出 [load-use.gif](figures/load-use.gif) 和 [recovery.gif](figures/recovery.gif)。完整工程归档已提供七级 RTL 波形，可将 `--vcd` 的输入路径指定为 `build/waveforms/contest.vcd`。
+
+**金属层与静态压降**　[图层脚本](figures/layers.py)读取第 6 节生成的 GDS、对应的 `readback/VDD.csv`、`readback/VSS.csv` 及 [40 × 40 压降网格](figures/data/drop.csv)，按归档校验值核对版图后导出 [metal.gif](figures/metal.gif)。
+
+```sh
+set -e
+python3 -m pip install gdstk==1.0.3
+python3 seven/figures/layers.py --gds build/orfs/results/sky130hd/cpu117/base/6_final.gds
+```
+
+两个脚本默认同时生成横版和竖版。竖版文件名以 `-compact.gif` 结尾，供窄屏排版使用。指定 `--layout wide` 或 `--layout compact` 可单独生成一种尺寸。指定 `--keys-only` 仅生成静态关键帧。

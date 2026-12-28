@@ -1,46 +1,28 @@
 # CPU117 六级与七级 RISC-V 处理器
 
-CPU117 是面向第十届全国大学生集成电路创新创业大赛“叩持”企业命题设计的 32 位单发射、顺序执行处理器。六级参赛版采用两级访存和动态分支预测。赛后重构的七级版将取指拆分为请求和返回两级，使指令存储器与数据存储器均在时钟上升沿采样请求。七级版在赛题要求的 16 条指令基础上增加 XORI、SLLI、SRLI 和 SRAI，共支持 [20 条 RV32I 指令](seven/README.md#指令集与源操作数)。
+CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛题的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版将取指拆为两级，指令和数据端口均在上升沿采样。
 
-**六级参赛版 · TSMC 65 nm LP**　团队用 Synopsys VCS 做 RTL 仿真，用 Verdi 调试波形，用 Design Compiler（DC）做逻辑综合，后端物理设计使用 Cadence Innovus。[参赛报告](docs/design_report.pdf)第 5 节的 5.75 ns 是 DC 综合时钟约束。
+[流水线](#流水线架构) · [分支恢复](#分支误判与恢复) · [版图](#七级核心的局部布线) · [波形](#六级模块与信号) · [周期](#赛题程序与周期对照) · [验证](#本地复现与功能验证)
 
-**七级重构版 · SKY130 HD**　赛后使用 Icarus Verilog 验证功能，使用 Yosys 和 ABC 综合、OpenROAD 布局布线、OpenSTA 分析时序。下文的 80 MHz 约束和[布线后结果](seven/results/metrics.json)对应这一版。
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/load-use-compact.gif">
+  <img src="seven/figures/load-use.gif" alt="七级流水线第 575 至 583 拍。LW 和 BEQ 相邻执行，BEQ 在 ID 等待一拍，MEM2 将读数 171 前递至 EX">
+</picture>
 
-| 版本 | 源码与顶层 | 适用范围 |
+**七级流水线的加载前递**　蓝色的 `lw` 从地址 `0x50` 读取 171，橙色的 `beq` 在译码级停顿一拍。第 580 拍，BEQ 使用 MEM2 前递的 171 完成比较。第 581 拍，LW 将 171 写回 `x28`。[逐周期说明与波形](seven/README.md#加载相关时序)
+
+| 版本 | 源码与顶层 | 工艺与时钟约束 |
 |---|---|---|
-| 六级参赛版 | [提交原件](legacy/riscv_singlefile.v)、[分模块 RTL](rtl/riscv.v)，顶层 `riscv` | 复现赛题程序，核对原始数据通路与综合约束 |
-| 七级版 | [处理器核](seven/rtl/riscv7.sv) `riscv7`、[仿真顶层](seven/sim/riscv.sv) `riscv` | 同步存储器接口、逐条指令验证、逻辑综合与物理实现 |
+| [六级](docs/competition.md) | [参赛原件](legacy/riscv_singlefile.v)、[分模块 RTL](rtl/riscv.v)，顶层 `riscv` | TSMC 65 nm LP，DC 综合约束 5.75 ns |
+| [七级](seven/README.md) | [处理器核](seven/rtl/riscv7.sv) `riscv7`、[仿真顶层](seven/sim/riscv.sv) `riscv` | SKY130 HD，布线后按 12.50 ns（80 MHz）检查 |
 
 `main` 包含两版源码和对照测试。`competition-6stage` 保留六级参赛版。两版仿真顶层同名，需分别编译。
 
-**设计资料**　[六级参赛文档](docs/competition.md)　[七级接口与验证](seven/README.md)　[七级报告（Word）](docs/CPU117-seven-stage.docx)　[LaTeX 源稿](docs/CPU117-seven-stage.tex)　[独立编译包](docs/CPU117-LaTeX.zip)
+**设计资料**　[六级参赛报告](docs/design_report.pdf)　[七级接口与验证](seven/README.md)　[七级报告（Word）](docs/CPU117-seven-stage.docx)　[LaTeX 源稿](docs/CPU117-seven-stage.tex)　[独立编译包](docs/CPU117-LaTeX.zip)
 
-## 1. 本地复现与功能验证
+## 流水线架构
 
-在仓库根目录执行以下命令。环境需要 Python 3、Icarus Verilog 及 Yosys。Python 依赖版本见 [requirements.txt](seven/test/requirements.txt)。
-
-```sh
-set -e
-python3 -m pip install -r seven/test/requirements.txt
-python3 seven/test/run.py --vcd
-yosys -s seven/test/prove.ys
-```
-
-[验证脚本](seven/test/run.py) 分别编译六级提交原件和分模块版，随后执行七级 RTL 测试。两套六级源码均使用[赛题程序](sim/test_program.hex)。七级另含数据相关、控制转移、异常及混合指令测试。
-
-| 检查项 | 通过条件 | 结果与依据 |
-|---|---|---|
-| 赛题写回比对 | 两版各 382 条写回记录，寄存器号和数据与 Unicorn 参考结果逐项相同 | `build/six.hex`、`build/seven.hex`、`build/gold.hex` |
-| 七级 RTL 仿真 | 23 组通过，共核对 5,057 次指令提交、1,053 次数据访存和每组程序的最终内存 | [逐组结果](seven/results/rtl.txt)、`build/contest.vcd` |
-| 译码与执行逻辑 | Yosys 证明 `mismatch = 0`，命令成功退出 | [验证条件](seven/test/isa_contract.sv)、[证明脚本](seven/test/prove.ys) |
-
-RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1053`。写回记录每行 10 个十六进制数位，前两位为寄存器号，后八位为写入值。末条记录 `1c000000ab` 表示向 `x28` 写入 171。波形层次为 `tb_seven.board.U_Core`。
-
-> `--vcd` 会写入 `build/contest.vcd`。完整工程归档在同一路径保存布线后门级波形。复现 RTL 时应使用独立工作副本，以保留功耗分析的原始输入。
-
-## 2. 流水线架构
-
-### 2.1 六级参赛版
+### 六级参赛版
 
 ![六级数据通路，访存请求与返回由 M1/M2 寄存器分隔](assets/six/pipeline.png)
 
@@ -48,7 +30,7 @@ RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1
 
 原报告记录了单周期和五级两种前期架构。单周期实现要求一条加载指令在同一周期内完成取指、译码、地址计算、读存储器和写回。五级版将这些操作分级执行，采用数据前递和静态不跳转策略。六级版进一步拆分访存，并引入 8 项分支目标缓存（BTB）和单比特分支历史表（BHT）。
 
-### 2.2 七级同步取指
+### 七级同步取指
 
 ![七级数据通路，在 PC 和 IM 之间增加 IF1/IF2 边界](seven/figures/pipeline.svg)
 
@@ -61,7 +43,44 @@ RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1
 
 七级新增 `IF1/IF2` 寄存器，保存请求时的 PC 和预测结果。执行级以后的两级访存和写回结构保持不变。WB 至 RF 的写回通路与 [MEM2 至 EX 的前递通路](seven/figures/load-path.svg)分别承担寄存器更新和操作数供应。总图的 [TikZ 源文件](seven/figures/tex/pipeline.tex)可独立编译。
 
-## 3. 六级模块与信号
+七级版在赛题要求的 16 条指令基础上增加 XORI、SLLI、SRLI 和 SRAI，共支持 [20 条 RV32I 指令](seven/README.md#指令集与源操作数)。
+
+### 分支误判与恢复
+
+循环最后一轮，`0x2060` 处的 BNE 预测跳回 `0x2058`。此时 `x3 = x5 = 192`，分支不成立，正确的下一条指令是 `0x2064` 处的 `addi x29, x0, 76`。
+
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/recovery-compact.gif">
+  <img src="seven/figures/recovery.gif" alt="两版在循环退出时纠正取指地址，六级 EX 空闲两拍，七级 EX 空闲三拍">
+</picture>
+
+**同一次误判使六级 EX 空闲两拍、七级 EX 空闲三拍。** 图中以各自检测到误判的周期为 `T`，红线划去错误路径的地址。两版均在 `T+1` 重新取指。蓝色标出的 `0x2064` 分别在 `T+3` 和 `T+4` 到达 EX。六级的 `T` 为第 565 拍，七级为第 567 拍。[七级分支波形与预测表更新](seven/README.md#动态分支预测)
+
+## 综合与物理实现
+
+| 阶段 | 六级参赛版 · TSMC 65 nm LP | 七级重构版 · SKY130 HD |
+|---|---|---|
+| RTL 仿真与调试 | Synopsys VCS、Verdi | Icarus Verilog、Unicorn 参考模型 |
+| 逻辑综合 | Synopsys Design Compiler（DC） | Yosys、ABC |
+| 物理设计 | Cadence Innovus（参赛报告所述流程） | OpenROAD 布局布线、KLayout 版图检查 |
+| 时序数据来源 | [参赛报告](docs/design_report.pdf)第 5 节的 DC 综合报告 | OpenSTA 布线后静态时序分析 |
+| 时钟约束 | 5.75 ns，约 174 MHz | 12.50 ns，80 MHz |
+| 结果依据 | [竞赛资料](docs/competition.md)、[综合脚本](synth/dc_synth.tcl) | [实现指标](seven/results/metrics.json)、[布线后网表验证](seven/results/route.txt) |
+
+两版的工艺、存储器边界与时序分析阶段不同。评估取指分级本身对频率的影响，需要在相同条件下重新实现两版设计。
+
+### 七级核心的局部布线
+
+<picture>
+  <source media="(max-width: 700px)" srcset="seven/figures/metal-compact.gif">
+  <img src="seven/figures/metal.gif" alt="七级核心的静态压降分布，放大峰值位置周围 40 × 24 微米的五层金属互连及过孔">
+</picture>
+
+**最大静态压降为 333 µV，最低有效供电为 1.799667 V。** 压降图按 40 × 40 个网格分别取最大值。白框对应放大的 40 µm × 24 µm 窗口，中心十字标出峰值单元两供电端口的中点 `(247.48, 254.32) µm`。局部布线图逐层显示最终 GDS 中的五层金属及层间过孔，压降分布保持不变。
+
+七级核心在 1.80 V、25 °C 典型工艺角下，提取互连寄生参数后的最小建立裕量为 +1.49543 ns，最小保持裕量为 +0.212162 ns。设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）的 115 对电路全部匹配。[建立路径](seven/README.md#布线后静态时序) · [单元布局](seven/README.md#版图与一致性检查) · [功耗与静态压降](seven/README.md#功耗与静态压降)
+
+## 六级模块与信号
 
 以下模块名和波形来自六级参赛版。七级信号定义见[处理器接口](seven/README.md#处理器接口)。
 
@@ -133,7 +152,7 @@ RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1
 
 </details>
 
-### 3.1 写回控制
+### 写回控制
 
 ![六级参赛版的 ALU 运算结果与写回数据](assets/six/writeback.png)
 
@@ -154,7 +173,7 @@ RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1
 
 </details>
 
-### 3.2 数据前递与加载停顿
+### 数据前递与加载停顿
 
 ![寄存器读数、前递结果和 ALU 操作数的时序关系](assets/six/forwarding.png)
 
@@ -169,7 +188,7 @@ RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1
 
 `load_use_stall=1` 时，`actual_PCWrite` 和 `actual_IRWrite` 同时为 0，`ID_EX_flush=1`。PC 与 IR 保持上一周期的值，执行级插入一个气泡，加载指令继续进入访存级。
 
-### 3.3 分支预测与冲刷
+### 分支预测与冲刷
 
 赛题循环入口处 `x2=12`、`x5=192`。每轮执行三条指令。
 
@@ -203,7 +222,7 @@ BNE 执行 180 次，前 179 次跳转，最后一次退出循环。预测器按
 
 </details>
 
-## 4. 赛题程序与周期对照
+## 赛题程序与周期对照
 
 赛题程序共 37 个机器字。循环前执行 22 条指令，循环体执行 180 轮，循环后执行 6 条，共提交 `22 + 180 × 3 + 6 = 568` 条。扣除 181 条条件分支、4 条存储和 1 条写 `x0` 的 JAL，得到 382 次有效寄存器写回。
 
@@ -231,15 +250,27 @@ BNE 执行 180 次，前 179 次跳转，最后一次退出循环。预测器按
 
 图中紫色为时钟，绿色为单比特控制信号，蓝色为多位总线。红框标出的第 580 拍，EX 使用 MEM2 前递的 171 完成分支比较。第 581 拍给出 `x28` 的写回值，第 583 拍提交 BEQ。周期判定需要同时检查级间地址和有效位，详见[加载相关的逐周期分析](seven/README.md#加载相关时序)。
 
-## 5. 综合与物理实现
+## 本地复现与功能验证
 
-| 项目 | 六级参赛版 | 七级版 |
+在仓库根目录执行以下命令。环境需要 Python 3、Icarus Verilog 及 Yosys。Python 依赖版本见 [requirements.txt](seven/test/requirements.txt)。
+
+> `--vcd` 会写入 `build/contest.vcd`。完整工程归档在同一路径保存布线后门级波形。复现 RTL 时应使用独立工作副本，以保留功耗分析的原始输入。
+
+```sh
+set -e
+python3 -m pip install -r seven/test/requirements.txt
+python3 seven/test/run.py --vcd
+yosys -s seven/test/prove.ys
+```
+
+[验证脚本](seven/test/run.py) 分别编译六级提交原件和分模块版，随后执行七级 RTL 测试。两套六级源码均使用[赛题程序](sim/test_program.hex)。七级另含数据相关、控制转移、异常及混合指令测试。
+
+| 检查项 | 通过条件 | 结果与依据 |
 |---|---|---|
-| 工艺 | TSMC 65 nm LP | SKY130 HD |
-| 逻辑综合 | Synopsys Design Compiler | Yosys、ABC |
-| 物理设计 | Cadence Innovus（参赛报告所述流程） | OpenROAD、KLayout |
-| 时序数据来源 | DC 综合报告 | OpenSTA 布线后静态时序分析 |
-| 时钟约束 | 5.75 ns，约 174 MHz | 12.50 ns，80 MHz |
-| 结果依据 | [竞赛资料](docs/competition.md)、[综合脚本](synth/dc_synth.tcl) | [实现指标](seven/results/metrics.json)、[布线后网表验证](seven/results/route.txt) |
+| 赛题写回比对 | 两版各 382 条写回记录，寄存器号和数据与 Unicorn 参考结果逐项相同 | `build/six.hex`、`build/seven.hex`、`build/gold.hex` |
+| 七级 RTL 仿真 | 23 组通过，共核对 5,057 次指令提交、1,053 次数据访存和每组程序的最终内存 | [逐组结果](seven/results/rtl.txt)、`build/contest.vcd` |
+| 译码与执行逻辑 | Yosys 证明 `mismatch = 0`，命令成功退出 | [验证条件](seven/test/isa_contract.sv)、[证明脚本](seven/test/prove.ys) |
 
-七级核心在 1.80 V、25 °C 典型工艺角下，提取互连寄生参数后的最小建立裕量为 +1.49543 ns，最小保持裕量为 +0.212162 ns。设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）通过。要单独评估取指分级带来的频率变化，需要在相同工艺、存储器边界和分析阶段下比较两版设计。
+RTL 测试通过时，脚本输出 `PASS rtl programs=23 commits=5057 requests=1053`。写回记录每行 10 个十六进制数位，前两位为寄存器号，后八位为写入值。末条记录 `1c000000ab` 表示向 `x28` 写入 171。波形层次为 `tb_seven.board.U_Core`。
+
+[动画生成与数据来源](seven/README.md#生成-readme-动画)　·　[七级处理器接口](seven/README.md#处理器接口)　·　[返回页首](#cpu117-六级与七级-risc-v-处理器)
