@@ -1,6 +1,8 @@
 import argparse
 from bisect import bisect_right
+from dataclasses import dataclass
 from functools import lru_cache
+from itertools import accumulate
 import json
 from pathlib import Path
 import subprocess
@@ -12,7 +14,7 @@ from PIL import Image
 import skia as sk
 
 from chapters import FPS
-from drawing import Fonts, Drawing, raster
+from drawing import Fonts, Drawing, limit, ramp, raster
 from film import Film, paths, GOLD, ICE, H, W
 from logic import TOPICS, Diagram, run
 from render import stream, read
@@ -21,11 +23,82 @@ from sequence import TIMELINE, sec_label
 
 HERE = Path(__file__).resolve().parent
 LABELS = ("取址", "取指", "译码", "读寄存器", "执行", "访存", "前递", "写回", "写入")
-START = (0, 4, 12, 20, 28, 36, 44, 55, 66, 74, 85)
-TOTAL = START[-1]*FPS
 PAPER = 14
-LINE = 226
-SECTIONS = {2: "fetch", 6: "address", 7: "return"}
+STEP_SECONDS = 3
+INTRO_SECONDS = 5
+OUTRO_SECONDS = 4
+MOVES = (
+    (),
+    (("compare", 0, 3), ("compare", 1, 3)),
+    (("fetch", 1, 4),),
+    (("compare", 2, 4),),
+    (("compare", 3, 4),),
+    (("compare", 4, 4),),
+    (("compare", 5, 4), ("address", 5, 4)),
+    (("compare", 6, 4), ("return", 6, 4)),
+    (("compare", 7, 4),),
+    (("compare", 8, 4), ("pair", 8, OUTRO_SECONDS)),
+)
+NOTES = (
+    (),
+    (("给出指令地址", "PC 指向 0x2080 处的加载指令。"),
+     ("截取地址位", "取 PC 的第 11 至 2 位，得到字下标 32。"),
+     ("读出指令字", "第 32 号指令字为 0x004EAE03。")),
+    (("发出取指请求", "两版都向指令存储器送出字下标 32。"),
+     ("六级采样地址", "5750 ns，六级 IM 在下降沿采样。"),
+     ("七级采样地址", "7231.25 ns，七级 IM7 在上升沿采样。"),
+     ("锁存返回的指令", "七级将指令和原 PC 一起送入译码级。")),
+    (("识别加载类型", "操作码和功能码指定加载一个 32 位字。"),
+     ("选择源寄存器", "rs1 = 29，从 x29 读取基址。"),
+     ("提取立即数", "最高 12 位给出偏移量 4 字节。"),
+     ("确定写入位置", "rd = 28，加载结果将写入 x28。")),
+    (("读出基址", "寄存器堆的读端口 A 给出 76。"),
+     ("扩展立即数", "符号扩展后，偏移量为 0x00000004。"),
+     ("锁存两个操作数", "ID/EX 在同一上升沿锁存 76 和 4。")),
+    (("计算字节地址", "基址加偏移量，76 + 4 = 80。"),
+     ("检测数据相关", "BEQ 需要读取 LW 即将写入的 x28。"),
+     ("保持译码级", "LW 继续访存，BEQ 在 ID 等待一拍。")),
+    (("前序 SW 写入", "SW 把 171 存入第 20 号字。"),
+     ("本次 LW 寻址", "字节地址 0x50 右移两位，得到 20。"),
+     ("存储器采样", "上升沿到达，存储器接收读地址 20。"),
+     ("返回加载数据", "MEM2 读到 0x000000AB，即 171。")),
+    (("保留写回数据", "读数 171 同时送往写回和前递通路。"),
+     ("前递给 BEQ", "执行级直接用 171 作为操作数 B。"),
+     ("比较并跳转", "两个操作数相等，目标地址为 0x2094。")),
+    (("六级在 WB 选择", "先锁存到 DR_WB，再选择读数 171。"),
+     ("七级在 MEM2 选择", "先选出读数 171，再锁存到 w_data。"),
+     ("核对写回端口", "两版均给出写地址 28 和写数据 171。")),
+    (("检查写使能", "写使能有效，等待下一个上升沿。"),
+     ("写入 x28", "上升沿到达，32 个存储位同时更新。"),
+     ("核对写入结果", "置位的是第 7、5、3、1、0 位，合计 171。")),
+)
+
+
+@dataclass(frozen=True)
+class Shot:
+    chapter: int
+    kind: str
+    index: int
+    seconds: int
+
+
+def shots():
+    yield Shot(0,"stage",0,INTRO_SECONDS)
+    for k in range(1,len(TOPICS)):
+        if len(NOTES[k]) != len(TOPICS[k].tabs):
+            raise ValueError(("Operation and diagram disagree", k))
+        for step in range(len(NOTES[k])):
+            yield Shot(k,"diagram",step,STEP_SECONDS)
+        for kind, index, seconds in MOVES[k]:
+            yield Shot(k,kind,index,seconds)
+
+
+SHOTS = tuple(shots())
+EDGES = tuple(accumulate((s.seconds for s in SHOTS), initial=0))
+START = tuple(EDGES[i] for i,s in enumerate(SHOTS)
+              if i == 0 or s.chapter != SHOTS[i-1].chapter)+(EDGES[-1],)
+OUTRO = EDGES[-2]
+TOTAL = EDGES[-1]*FPS
 
 
 def passage(shot, event):
@@ -36,44 +109,58 @@ def passage(shot, event):
 def timepoint(frame):
     if not 0 <= frame < TOTAL:
         raise ValueError(frame)
-    k = bisect_right(START, frame/FPS)-1
-    local = frame-START[k]*FPS
-    if k == 0:
-        return 0, "stage", local, FPS*4
-    if frame >= 82*FPS:
-        return 9, "pair", frame-82*FPS, FPS*3
-    # In every chapter one schematic is followed by its physical observation.
-    # The close-ups use exactly the three camera moves from the layout film.
-    if k in SECTIONS and frame >= (START[k+1]-3)*FPS:
-        return k, SECTIONS[k], frame-(START[k+1]-3)*FPS, 3*FPS
-    n = (8*FPS-passage("six",k-1).length) if k in (3,8,9) else 5*FPS
-    if local < n:
-        return k, "diagram", local, n
-    return k, "compare", local-n, 8*FPS-n
+    pos = bisect_right(EDGES,frame/FPS)-1
+    return SHOTS[pos], frame-EDGES[pos]*FPS
 
 
-class Page(Diagram):
-    def banner(self):
-        self.g.clear(sk.ColorWHITE)
-        self.text(55, 57, self.topic.title, 44, "strong", align="left", maxw=992)
-        self.text(1545, 58, self.a.assembly, 34, "mono", align="right")
-        self.path([(55,111),(1545,111)],100,1.5)
-
-    def footer(self):
-        pass
+def motion(shot, local):
+    # Establish the inputs, then move, then hold the result for one second.
+    lead = FPS//3 if shot.kind == "diagram" else 0
+    return limit((local-lead)/((shot.seconds-1)*FPS-1-lead))
 
 
-def circuit(book,k,phase):
+def diagram_phase(shot, local):
+    k,j = shot.chapter,shot.index
+    u = motion(shot,local)
+    if k == 2:
+        # Stop the cursors on address launch, the two sample edges and ID.
+        points = (0.,0.,.25,.5,1.)
+        return min(.999999, points[j]+(points[j+1]-points[j])*u)
+    return (j+min(.999999,u))/len(NOTES[k])
+
+
+def body_light(shot,local):
+    # Change layouts through a short dip in brightness. Text stays sharp.
+    first = shot.kind!="diagram" or shot.index==0
+    last = shot.kind!="diagram" or shot.index==len(NOTES[shot.chapter])-1
+    incoming = ramp(local,0,7) if first and shot.kind!="stage" else 1.
+    outgoing = ramp(shot.seconds*FPS-1-local,0,7) if last and shot.kind!="pair" else 1.
+    return .55 + .45*min(incoming,outgoing)
+
+
+def circuit(book,shot,local):
+    k = shot.chapter
     shape = sk.ImageInfo.Make(W,H,sk.ColorType.kGray_8_ColorType,sk.AlphaType.kOpaque_AlphaType)
-    pixels = np.empty((H,W), dtype="u1")
+    pixels = np.full((H,W),255,dtype="u1")
     surface = sk.Surface.MakeRasterDirect(shape,pixels,W)
     g = surface.getCanvas()
     g.scale(W/1600., H/900.)
-    Page(g, book, k, phase*TOPICS[k].seconds).draw()
+    # The standalone diagrams have longer captions. Keep the central circuit
+    # and put this film's current action and result in fixed positions.
+    g.clipRect(sk.Rect.MakeLTRB(0,110,1600,712))
+    page = Diagram(g, book, k, diagram_phase(shot,local)*TOPICS[k].seconds)
+    getattr(page,page.topic.name)()
     surface.flushAndSubmit()
-    # The diagram consists only of type and vector strokes. Use a dark paper
-    # palette on film, while the separate engineering figures use white paper.
     return cv2.cvtColor(cv2.subtract(255,pixels), cv2.COLOR_GRAY2RGB).clip(PAPER,245)
+
+
+def caption(p,shot):
+    k,j = shot.chapter,shot.index
+    action,result = NOTES[k][j]
+    p.text(64,64,TOPICS[k].title,49,"strong",246,"left",1040)
+    p.text(1856,64,f"{j+1} / {len(NOTES[k])}    {action}",43,"strong",GOLD,"right",691)
+    p.path([(64,123),(1856,123)],120,1.6)
+    p.text(W/2,898,result,44,"strong",245,maxw=1780)
 
 
 def track(p,k,phase):
@@ -98,13 +185,9 @@ def frame_refs(depth,event):
     return passage("six" if depth==6 else "seven",event)
 
 
-def paired(book, raw, k, local, length):
-    index = k-1
-    phase = local/(length-1)
-    if k == 1:
-        # PC and the address are two views of the same IF request.
-        index = int(local >= length//2)
-        phase = (local % (length//2))/(length//2-1)
+def paired(book,raw,shot,local):
+    k,index = shot.chapter,shot.index
+    phase = motion(shot,local)
     chips = np.full((H,W,3),PAPER,dtype="u1")
     placements=[]
     for x,r in ((63,run(6)),(997,run(7))):
@@ -135,7 +218,7 @@ def paired(book, raw, k, local, length):
         title="指令存储器的字下标"
     if k==3:
         title="指令存储器的返回字"
-    p.text(63,58,title,51,"title",248,"left")
+    p.text(63,58,"版图  ·  "+title,47,"title",248,"left",785)
     p.text(1857,58,run(6).values[index],42,"code",GOLD,"right")
     p.path([(63,105),(1857,105)],126,1.6)
     for x,r,xy in placements:
@@ -153,18 +236,26 @@ def paired(book, raw, k, local, length):
 
 
 def draw(film, number):
-    k,what,i,count=timepoint(number)
+    shot,i=timepoint(number)
+    k,what=shot.chapter,shot.kind
     if what == "diagram":
-        pixels=circuit(film.fonts,k,i/(count-1))
+        pixels=circuit(film.fonts,shot,i)
     elif what=="compare":
-        pixels=paired(film.fonts,film.folder,k,i,count)
+        pixels=paired(film.fonts,film.folder,shot,i)
     else:
         part,=[p for p in TIMELINE if p.shot==what]
-        pixels=film.frame(part,i)
+        pixels=film.frame(part,round(motion(shot,i)*(part.length-1)))
+    light=body_light(shot,i)
+    if light<1:
+        y0,y1=(182,850) if what=="compare" else ((136,853) if what=="diagram" else (0,H))
+        level = PAPER if what=="diagram" else 0
+        pixels[y0:y1]=cv2.convertScaleAbs(pixels[y0:y1],alpha=light,beta=level*(1-light))
     if k==0 or what=="pair":
         return pixels
     rgba,surface=raster(pixels)
-    phase = (number/FPS-START[k])/(min(82,START[k+1])-START[k])
+    if what=="diagram":
+        caption(Drawing(surface.getCanvas(),film.fonts),shot)
+    phase = (number/FPS-START[k])/(min(OUTRO,START[k+1])-START[k])
     track(Drawing(surface.getCanvas(),film.fonts),k,phase)
     surface.flushAndSubmit()
     return np.ascontiguousarray(rgba[:,:,:3])
@@ -197,14 +288,12 @@ def movie(folder,out):
 
 
 def web(folder,out,kind):
-    width,fps=(896,10) if kind=="webp" else (640,5)
-    # Preserve the first and last frames of each chapter in the preview.
+    width,fps=(896,6) if kind=="webp" else (576,3)
+    # All formats share the MP4 timeline. Only the sampling frequency changes.
     name=out/("story."+kind)
-    with stream(name,width,fps,quality=62) as video:
-        for k,(lo,hi) in enumerate(zip(START[:-1],START[1:],strict=True)):
-            n=round(fps*(hi-lo)/2.5)
-            for frame in np.rint(np.linspace(lo*FPS,hi*FPS-1,n)).astype(int):
-                video.write(read(folder,frame,width))
+    with stream(name,width,fps,quality=58) as video:
+        for frame in range(0,TOTAL,FPS//fps):
+            video.write(read(folder,frame,width))
     print(name.name,name.stat().st_size,flush=True)
 
 

@@ -184,7 +184,10 @@ const detail = [
   ["写入 x28","X 标记存储单元在首次写入前的未知状态。写入沿之后，第 7、5、3、1、0 位为 1。"]
 ]
 const starts = [0,28,37,46,55,64,73,82,91,100]
-const chapters = [0,4,12,20,28,36,44,55,66,74]
+const chapters = [0,5,20,36,52,65,78,98,115,128]
+const operations = [0,3,4,4,3,3,4,3,3,3]
+const macro = [[32,36,0],[94,98,1],[111,115,2]]
+const ending = 141
 const descriptions = [
   detail[1][1], "", "", detail[4][1], detail[5][1], detail[6][1], detail[7][1],
   "写使能有效，目的寄存器号为 28，写回数据为 171。Q[28] 是存储单元的输出，X 表示首次写入前的未知值。",
@@ -198,7 +201,7 @@ const inserts = [
 let view = "", depth = 6, active = -1, looping = false, loopRange = null, lastKey = ""
 const pad = n => String(n).padStart(2,"0")
 const clock = value => pad(Math.floor(value/60))+":"+pad(Math.floor(value%60))
-const duration = () => ({story:85,logical:109,physical:66})[view]
+const duration = () => ({story:145,logical:109,physical:66})[view]
 const positions = () => ({story:chapters,logical:starts,physical:chip[depth]})[view]
 const version = time => time < 31 ? 6 : 7
 const find = (list, time) => list.findLastIndex(x => x <= time+1e-6)
@@ -224,12 +227,14 @@ function controls(){
 function describe(t){
   const special = inserts.find(row => t>=row[0] && t<row[1])
   if(view==="logical") return [detail[active][1],active===0?"六级 / 七级":"分解 "+pad(active)+" / 09"]
+  if(view==="story"&&t>=ending)return ["两版加载完成，x28 的 32 个存储位均已更新。","x28 = 0x000000AB"]
   if(view==="story"&&active>0){
-    const marker=[[17,20,0],[52,55,1],[63,66,2]].find(item=>t>=item[0]&&t<item[1])
-    const info=marker ? inserts[marker[2]][2] : detail[active][1]
-    return [info,"章节 "+pad(active)+" / 09"]
+    const marker=macro.find(item=>t>=item[0]&&t<item[1])
+    const op=Math.floor((t-chapters[active])/3)
+    const label=marker?"局部互连":op<operations[active]?"操作 "+(op+1)+" / "+operations[active]:"版图对照"
+    return [marker ? inserts[marker[2]][2] : detail[active][1],"第 "+pad(active)+" 章 · "+label]
   }
-  if(t<4) return ["同一条加载指令分别在两版核心上执行。左侧为六级 Nangate45 演示核心，右侧为七级 SKY130 HD 核心。","PC = 0x2080"]
+  if(t<(view==="story"?chapters[1]:4)) return ["同一条加载指令分别在两版核心上执行。左侧为六级 Nangate45 演示核心，右侧为七级 SKY130 HD 核心。","PC = 0x2080"]
   if(t>=31 && t<33) return ["七级版将取指拆成请求与返回两级。下面从同一条指令的程序计数器重新开始。","IF1 / IF2"]
   if(t>=63) return ["两版均将第 20 号存储字中的 171 写入 x28，完成本次加载。","x28 = 0x000000AB"]
   const text = special ? special[2] :
@@ -263,14 +268,15 @@ function show(t=movie.currentTime){
   t=Math.max(0,Math.min(t,duration()-.001))
   if(view==="physical" && depth!==version(t)){depth=version(t);menu()}
   active=find(positions(),t)
-  const key=[view,depth,active,inserts.findIndex(row=>t>=row[0]&&t<row[1]),find([17,20,52,55,63,66,82],t)].join("/")
+  const key=[view,depth,active,inserts.findIndex(row=>t>=row[0]&&t<row[1]),t>=63,
+    Math.floor((t-chapters[active])/3),macro.findIndex(row=>t>=row[0]&&t<row[1]),t>=ending].join("/")
   if(key!==lastKey){
     lastKey=key
     const [note,position]=describe(t)
     el("caption").textContent=note
     el("position").textContent=position
     el("map").hidden=view!=="logical" || active!==0
-    el("rail").hidden=view!=="story" || t<4 || t>=82
+    el("rail").hidden=view!=="story" || t<chapters[1] || t>=ending
     Array.from(el("chapters").children).forEach((row,j)=>{
       if(j===(view==="physical"?active+1:active)) row.setAttribute("aria-current","step")
       else row.removeAttribute("aria-current")

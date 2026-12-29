@@ -13,7 +13,8 @@ from film import GOLD, ICE, WHITE
 from logic import TOPICS, run
 from render import stream
 from sequence import sec_label, TIMELINE
-from story import timepoint, START, TOTAL, LABELS
+from story import (timepoint, START, TOTAL, LABELS, NOTES, OUTRO, motion,
+                   diagram_phase, body_light)
 
 
 TITLES = ("", "取指字下标", "指令存储器的采样沿", "拆分指令字", "基址与立即数",
@@ -234,13 +235,16 @@ def export(book,dest,k):
 
 
 def mobile_story(book,frames,shots,output):
-    with stream(output,WIDTH,8,height=HEIGHT,quality=56) as video:
-        for f in np.rint(np.linspace(0,TOTAL-1,272)).astype(int):
-            k,kind,i,n=timepoint(int(f))
+    with stream(output,WIDTH,6,height=HEIGHT,quality=56) as video:
+        for f in range(0,TOTAL,FPS//6):
+            shot,i=timepoint(f)
+            k,kind,idx=shot.chapter,shot.kind,shot.index
             if kind=="diagram":
-                img=cv2.cvtColor((255-gray(book,k,i/(n-1),True)).clip(14,245),cv2.COLOR_GRAY2RGB)
+                state=gray(book,k,diagram_phase(shot,i),True)
+                img=cv2.cvtColor((255-state).clip(14,245),cv2.COLOR_GRAY2RGB)
+                light=body_light(shot,i)
+                img[110:750]=cv2.convertScaleAbs(img[110:750],alpha=light,beta=14*(1-light))
             elif kind=="compare":
-                idx = (int(i >= n//2) if k==1 else k-1)
                 base=np.full((HEIGHT,WIDTH,3),14,dtype="u1")
                 with Image.open(frames/f"{f:04d}.png") as paired:
                     for x,top in ((63,163),(997,525)):
@@ -248,7 +252,7 @@ def mobile_story(book,frames,shots,output):
                             (413,317),Image.Resampling.LANCZOS)
                 rgba,canvas=raster(base)
                 p=Drawing(canvas.getCanvas(),book)
-                p.text(30,47,TITLES[k],37,"title",WHITE,"left")
+                p.text(30,47,"版图  ·  "+TITLES[k],37,"title",WHITE,"left",656)
                 p.text(30,111,run(6).values[idx],35,"mono",GOLD,"left",664)
                 for top,r in ((163,run(6)),(525,run(7))):
                     e=r.events[idx]
@@ -263,12 +267,19 @@ def mobile_story(book,frames,shots,output):
                 img=np.ascontiguousarray(rgba[:,:,:3])
             else:
                 j,=[j for j,p in enumerate(TIMELINE) if p.shot==kind]
-                video.write(compact_frame(book,shots,j,i))
+                source=round(motion(shot,i)*(TIMELINE[j].length-1))
+                img=compact_frame(book,shots,j,source)
+                video.write(cv2.convertScaleAbs(img,alpha=body_light(shot,i)))
                 continue
             rgba,surface=raster(img)
             p=Drawing(surface.getCanvas(),book)
+            if kind=="diagram":
+                action,result=NOTES[k][idx]
+                p.box(0,751,WIDTH,138,14)
+                p.text(360,787,f"{idx+1} / {len(NOTES[k])}    {action}",34,"strong",GOLD,maxw=670)
+                p.text(360,850,result,29,"cn",246,maxw=674)
             p.path([(28,891),(692,891)],100,2)
-            progress = (f/FPS-START[k])/(min(START[k+1],82)-START[k])
+            progress = (f/FPS-START[k])/(min(START[k+1],OUTRO)-START[k])
             p.box(28,888,664*progress,6,WHITE)
             p.text(28,925,f"{k:02}   {LABELS[k-1]}",29,"strong",WHITE,"left")
             p.text(691,925,run(6).assembly,29,"mono",WHITE,"right")
