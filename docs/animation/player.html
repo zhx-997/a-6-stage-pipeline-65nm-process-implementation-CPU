@@ -38,6 +38,8 @@ body.logic video{background:#fff}
 #map{position:absolute;inset:0;pointer-events:none}
 #map button{position:absolute;pointer-events:auto;cursor:zoom-in}
 #map button:hover,#map button:focus-visible{outline:3px solid #126173;outline-offset:3px;background:#25607315}
+#rail{position:absolute;display:grid;grid-template-columns:repeat(9,1fr);bottom:0;left:3.38%;right:3.38%;height:10.5%}
+#rail button:hover,#rail button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .controls{padding-top:13px;width:100%}
 input[type=range]{display:block;accent-color:var(--accent);margin:0;height:17px;width:100%}
 .transport{gap:10px;margin-top:10px}
@@ -101,8 +103,9 @@ svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
   <header>
     <div class="marks"><h1>CPU117</h1><small>0x2080 · lw x28, 4(x29)</small></div>
     <nav class="tabs" aria-label="回放内容">
-      <button id="physical" aria-pressed="true">片上数据通路</button>
-      <button id="logical" aria-pressed="false">逐拍对照与分解</button>
+      <button id="story" aria-pressed="true">分章影片</button>
+      <button id="physical" aria-pressed="false">片上走线</button>
+      <button id="logical" aria-pressed="false">逐拍分解</button>
     </nav>
   </header>
   <section class="content" aria-label="加载指令回放">
@@ -111,6 +114,7 @@ svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
         <div class="view">
           <video id="movie" muted playsinline preload="auto" aria-label="CPU117 指令回放"></video>
           <div id="map" aria-label="选择总图模块"></div>
+          <div id="rail" aria-label="选择影片章节" hidden></div>
         </div>
         <div class="controls">
           <input id="seek" aria-label="视频进度" type="range" min="0" max="1583" step="1" value="0">
@@ -180,6 +184,7 @@ const detail = [
   ["写入 x28","X 标记存储单元在首次写入前的未知状态。写入沿之后，第 7、5、3、1、0 位为 1。"]
 ]
 const starts = [0,28,37,46,55,64,73,82,91,100]
+const chapters = [0,4,12,20,28,36,44,55,66,74]
 const descriptions = [
   detail[1][1], "", "", detail[4][1], detail[5][1], detail[6][1], detail[7][1],
   "写使能有效，目的寄存器号为 28，写回数据为 171。Q[28] 是存储单元的输出，X 表示首次写入前的未知值。",
@@ -190,17 +195,18 @@ const inserts = [
   [49,52,"第 20 号字的地址第 4 位为 1。这里移去相邻的 M4 走线与过孔，显示所选网络的 M3 到 M4 转接。"],
   [55,58,"读回的 0xAB 中，第 7 位为 1。这里显示该信号在 M1 至 M3 之间的金属与过孔。"]
 ]
-let logic = false, depth = 6, active = -1, looping = false, loopRange = null, lastKey = ""
+let view = "", depth = 6, active = -1, looping = false, loopRange = null, lastKey = ""
 const pad = n => String(n).padStart(2,"0")
 const clock = value => pad(Math.floor(value/60))+":"+pad(Math.floor(value%60))
-const duration = () => logic ? 109 : 66
+const duration = () => ({story:85,logical:109,physical:66})[view]
+const positions = () => ({story:chapters,logical:starts,physical:chip[depth]})[view]
 const version = time => time < 31 ? 6 : 7
 const find = (list, time) => list.findLastIndex(x => x <= time+1e-6)
 // HTMLMediaElement reports second fractions rounded to microseconds.
 const frame = () => Math.min(duration()*fps-1, Math.floor(movie.currentTime*fps+1e-4))
 const set = (id,on) => el(id).setAttribute("aria-pressed", String(on))
 const rangeOf = (t) => {
-  const list = logic ? [...starts,109] : [0,...chip[6],31,...chip[7],63,66]
+  const list = view==="physical" ? [0,...chip[6],31,...chip[7],63,66] : [...positions(),duration()]
   const n = Math.max(0,Math.min(find(list,t),list.length-2))
   return [list[n],list[n+1]]
 }
@@ -217,7 +223,12 @@ function controls(){
 }
 function describe(t){
   const special = inserts.find(row => t>=row[0] && t<row[1])
-  if(logic) return [detail[active][1],active===0?"六级 / 七级":"分解 "+pad(active)+" / 09"]
+  if(view==="logical") return [detail[active][1],active===0?"六级 / 七级":"分解 "+pad(active)+" / 09"]
+  if(view==="story"&&active>0){
+    const marker=[[17,20,0],[52,55,1],[63,66,2]].find(item=>t>=item[0]&&t<item[1])
+    const info=marker ? inserts[marker[2]][2] : detail[active][1]
+    return [info,"章节 "+pad(active)+" / 09"]
+  }
   if(t<4) return ["同一条加载指令分别在两版核心上执行。左侧为六级 Nangate45 演示核心，右侧为七级 SKY130 HD 核心。","PC = 0x2080"]
   if(t>=31 && t<33) return ["七级版将取指拆成请求与返回两级。下面从同一条指令的程序计数器重新开始。","IF1 / IF2"]
   if(t>=63) return ["两版均将第 20 号存储字中的 171 写入 x28，完成本次加载。","x28 = 0x000000AB"]
@@ -228,12 +239,13 @@ function describe(t){
   return [text, (depth===6?"六级":"七级")+" · 第 "+cycle[depth][active]+" 拍"]
 }
 function menu(){
-  const list = logic ? starts : [depth===6?0:31,...chip[depth]]
+  const list = view==="physical" ? [depth===6?0:31,...chip[depth]] : positions()
   el("chapters").replaceChildren()
   list.forEach((value,index)=>{
     const row = document.createElement("button")
     row.className="chapter"
-    const name=logic ? detail[index][0] : (index ? names[index-1] : (depth===6?"观察台全景":"转至七级"))
+    const name=view==="physical" ? (index ? names[index-1] : (depth===6?"观察台全景":"转至七级")) :
+               view==="story" && index===0 ? "观察台全景" : detail[index][0]
     for (const [text,cl] of [[pad(index),"n"],[name,"label"],[clock(value)+(value%1?".5":""),"secs"]]){
       const label=document.createElement("span")
       label.textContent=text
@@ -249,17 +261,18 @@ function menu(){
 }
 function show(t=movie.currentTime){
   t=Math.max(0,Math.min(t,duration()-.001))
-  if(!logic && depth!==version(t)){depth=version(t);menu()}
-  active=find(logic?starts:chip[depth],t)
-  const key=[logic,depth,active,inserts.findIndex(row=>t>=row[0]&&t<row[1]),t>=63].join("/")
+  if(view==="physical" && depth!==version(t)){depth=version(t);menu()}
+  active=find(positions(),t)
+  const key=[view,depth,active,inserts.findIndex(row=>t>=row[0]&&t<row[1]),find([17,20,52,55,63,66,82],t)].join("/")
   if(key!==lastKey){
     lastKey=key
     const [note,position]=describe(t)
     el("caption").textContent=note
     el("position").textContent=position
-    el("map").hidden=!logic || active!==0
+    el("map").hidden=view!=="logical" || active!==0
+    el("rail").hidden=view!=="story" || t<4 || t>=82
     Array.from(el("chapters").children).forEach((row,j)=>{
-      if(j===(logic?active:active+1)) row.setAttribute("aria-current","step")
+      if(j===(view==="physical"?active+1:active)) row.setAttribute("aria-current","step")
       else row.removeAttribute("aria-current")
     })
   }
@@ -273,28 +286,30 @@ function jump(t,keep=true){
   show(target)
 }
 function source(mode){
-  if(movie.hasAttribute("src")&&logic===mode)return
+  if(view===mode)return
   movie.pause()
-  logic=mode
+  view=mode
   depth=6
   looping=false
   set("repeat",false)
-  set("logical",logic)
-  set("physical",!logic)
-  document.body.classList.toggle("logic",logic)
-  el("section").textContent=logic?"分解动画":"执行顺序"
-  el("versions").hidden=logic
-  el("total").hidden=!logic
+  for(const id of ["story","logical","physical"])set(id,id===view)
+  document.body.classList.toggle("logic",view==="logical")
+  el("section").textContent=({logical:"分解动画",physical:"执行顺序",story:"影片章节"})[view]
+  el("versions").hidden=view!=="physical"
+  el("total").hidden=view==="physical"
+  el("total").textContent=clock(duration())
   el("error").hidden=true
-  el("legend").textContent=logic?"黑底标出当前模块。两行按取指后的相对拍数对齐。":"青色表示 0，金色表示 1。观察台为三维示意，网络位置取自布线结果。"
-  movie.src=logic?"media/execution.mp4":"media/chip.mp4"
+  el("legend").textContent=({logical:"黑底标出当前模块。两行按取指后的相对拍数对齐。",
+    physical:"青色表示 0，金色表示 1。观察台为三维示意，网络位置取自布线结果。",
+    story:"点击影片底部的编号可切换章节。青色表示逻辑 0，金色表示逻辑 1。"})[view]
+  movie.src=({story:"media/story.mp4",logical:"media/execution.mp4",physical:"media/chip.mp4"})[view]
   movie.defaultPlaybackRate=Number(el("rate").value)
   seek.max=duration()*fps-1
   menu()
   show(0)
 }
 function switchDepth(to){
-  if(depth===to || logic)return
+  if(depth===to || view!=="physical")return
   if(active<0 || movie.currentTime>=63){jump(chip[to][0]);return}
   const a=rangeOf(movie.currentTime)
   const part=(movie.currentTime-a[0])/(a[1]-a[0])
@@ -333,8 +348,14 @@ el("repeat").onclick=()=>{looping=!looping;loopRange=rangeOf(movie.currentTime);
 el("rate").onchange=()=>{movie.playbackRate=Number(el("rate").value)}
 el("six").onclick=()=>switchDepth(6)
 el("seven").onclick=()=>switchDepth(7)
-el("physical").onclick=()=>source(false)
-el("logical").onclick=()=>source(true)
+for(const id of ["story","logical","physical"])el(id).onclick=()=>source(id)
+for(let k=1;k<=9;k++){
+  const btn=document.createElement("button")
+  btn.title=detail[k][0]
+  btn.setAttribute("aria-label","第 "+k+" 章 "+btn.title)
+  btn.onclick=()=>jump(chapters[k])
+  el("rail").append(btn)
+}
 seek.oninput=()=>jump(Number(seek.value)/fps,false)
 movie.onplay=movie.onpause=movie.onseeked=movie.onloadeddata=()=>show()
 movie.onended=()=>{if(looping){jump(loopRange[0]);movie.play()}else show()}
@@ -345,7 +366,11 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"){e.preventDefault();el("prev").click()}
   if(e.key==="ArrowRight"){e.preventDefault();el("next").click()}
 })
-source(location.hash==="#logic")
+source(location.hash==="#logic"?"logical":location.hash==="#physical"?"physical":"story")
+if(/^#stage-[1-9]$/.test(location.hash)){
+  const id=Number(location.hash.at(-1))
+  movie.addEventListener("loadedmetadata",()=>jump(chapters[id]),{once:true})
+}
 tick()
 </script>
 </body>

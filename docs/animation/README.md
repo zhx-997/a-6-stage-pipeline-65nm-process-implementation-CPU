@@ -1,6 +1,6 @@
 # CPU117 单条加载指令的数据通路
 
-[三维版图 · 66 秒](media/chip.mp4?raw=true)　[逐拍对照与分解 · 109 秒](media/execution.mp4?raw=true)　[片上观测点](#片上观测点)　[分解动画](#分解动画)　[复现方法](#复现方法)　[返回工程首页](../../README.md)
+[分章影片 · 85 秒](media/story.mp4?raw=true)　[三维版图 · 66 秒](media/chip.mp4?raw=true)　[逐拍分解 · 109 秒](media/execution.mp4?raw=true)　[片上观测点](#片上观测点)　[复现方法](#复现方法)　[返回工程首页](../../README.md)
 
 赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。两版处理器都从指令存储器读出 `0x004EAE03`，再从数据存储器读出 `0x000000AB`。前一个字决定访问哪个地址、写哪个寄存器，后一个字才是写入 `x28` 的数据。
 
@@ -13,7 +13,25 @@
 
 两版按指令进入流水线后的相对拍数对齐。图中的拍号来自各自的测试台。六级采用 10 ns 仿真周期，七级采用 12.50 ns 仿真周期。两版的复位时序与前序指令执行时间不同，指令在流水线中占用的拍数应从各自的取指请求算起。[静态总图](media/system.svg)
 
-下载仓库后，在浏览器打开 [player.html](player.html)，保留同级的 `media` 目录。在片上数据通路中选择六级或七级，可换到另一版的同一操作。在逐拍对照总图中选择 PC、IM、RF、ALU、DM、MEM2 或 WB，可展开相应的过程。空格控制播放，左右方向键逐帧查看。两部视频均为 1920 × 1080、每秒 24 帧。
+下载仓库后，在浏览器打开 [player.html](player.html)，保留同级的 `media` 目录。默认播放页为分章影片，点击画面下方编号可以切换章节。片上走线页可在同一个操作间切换六级与七级。逐拍分解页可从总图的 PC、IM、RF、ALU、DM、MEM2 或 WB 进入相应的过程。空格控制播放，左右方向键逐帧查看。三部视频均为 1920 × 1080、每秒 24 帧。
+
+## 分章影片时间轴
+
+片头交代两版核心的相对尺寸，随后按功能对齐两版的同一条 LW。并排显示时，每个核心独立放大，左右两幅图各有自己的尺寸和时间标注。下表给出 [MP4](media/story.mp4?raw=true) 中每章的起点。[章节标记](story.ffmeta)与离线播放器使用相同的时间轴。
+
+| 起点 | 环节 | 本章需要核对的结果 |
+|---:|---|---|
+| 4 秒 | [① 指令字下标](#pc) | 两版的程序计数器均为 `0x2080`，指令字下标为 32 |
+| 12 秒 | [② 取指采样](#im) | 从地址采样到锁存指令，六级相隔半周期，七级相隔一周期 |
+| 20 秒 | [③ 译码](#decode) | `0x004EAE03` 译为 `lw x28, 4(x29)` |
+| 28 秒 | [④ 读寄存器](#rf) | 读出 76，同时得到符号扩展后的 4 |
+| 36 秒 | [⑤ 执行](#alu) | 字节地址为 80，后一条 BEQ 在译码级保持一拍 |
+| 44 秒 | [⑥ 访存](#memory) | 先前写入第 20 号字的 171 由本条 LW 读出 |
+| 55 秒 | [⑦ 前递](#forward) | BEQ 比较的两个操作数均为 171，目标为 `0x2094` |
+| 66 秒 | [⑧ 写回选择](#wb) | 写回端口的数据为 171，地址为 28 |
+| 74 秒 | [⑨ 写入寄存器](#commit) | 读出 32 个触发器的输出，复原 `0x000000AB` |
+
+第 17、52、63 秒分别进入六级取指地址、七级访存地址和七级读数据的局部特写。金色标出当前选中的高电平网络。片尾回到同一观察台，给出两版最终写入值。首页动图对完整影片加速播放。
 
 ## 片上观测点
 
@@ -54,7 +72,9 @@
 ### 01 指令字下标
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/pc-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/pc.svg">
+  <source media="(max-width: 700px)" srcset="media/pc-compact.gif">
   <img src="media/pc.gif" width="100%" alt="取 PC 的第 11 至第 2 位，得到指令存储器的第 32 号字。">
 </picture>
 
@@ -65,7 +85,9 @@
 ### 02 取指采样沿
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/im-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/im.svg">
+  <source media="(max-width: 700px)" srcset="media/im-compact.gif">
   <img src="media/im.gif" width="100%" alt="六级在 5750 ns 采样地址，5755 ns 锁存指令。七级在 7231.25 ns 采样地址，7243.75 ns 锁存指令。">
 </picture>
 
@@ -76,7 +98,9 @@
 ### 03 指令字段
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/decode-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/decode.svg">
+  <source media="(max-width: 700px)" srcset="media/decode-compact.gif">
   <img src="media/decode.gif" width="100%" alt="I 型加载指令分解为 12 位立即数、源寄存器号、功能码、目的寄存器号和操作码。">
 </picture>
 
@@ -87,7 +111,9 @@
 ### 04 读寄存器和扩展立即数
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/rf-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/rf.svg">
+  <source media="(max-width: 700px)" srcset="media/rf-compact.gif">
   <img src="media/rf.gif" width="100%" alt="寄存器堆读取 x29，立即数扩展电路产生偏移量 4。两个操作数在同一边沿进入 ID/EX。">
 </picture>
 
@@ -98,7 +124,9 @@
 ### 05 地址计算和加载停顿
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/alu-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/alu.svg">
+  <source media="(max-width: 700px)" srcset="media/alu-compact.gif">
   <img src="media/alu.gif" width="100%" alt="执行级产生地址 80，相关检测电路同时发现后一条 BEQ 需要 x28。">
 </picture>
 
@@ -109,7 +137,9 @@ EX 对 76 和 4 做加法，得到字节地址 `0x50`。同时，ID 中的 `beq 
 ### 06 数据存储器的先写后读
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/memory-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/memory.svg">
+  <source media="(max-width: 700px)" srcset="media/memory-compact.gif">
   <img src="media/memory.gif" width="100%" alt="前序 SW 将 171 写入第 20 号字，LW 对同一地址发起同步读，读出 171。">
 </picture>
 
@@ -128,7 +158,9 @@ EX 对 76 和 4 做加法，得到字节地址 `0x50`。同时，ID 中的 `beq 
 ### 07 读数前递与分支比较
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/forward-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/forward.svg">
+  <source media="(max-width: 700px)" srcset="media/forward-compact.gif">
   <img src="media/forward.gif" width="100%" alt="读数同时送入写回寄存器和分支比较器。比较器的两个输入相等，跳转目标为 0x2094。">
 </picture>
 
@@ -139,7 +171,9 @@ EX 对 76 和 4 做加法，得到字节地址 `0x50`。同时，ID 中的 `beq 
 ### 08 写回端口
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/wb-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/wb.svg">
+  <source media="(max-width: 700px)" srcset="media/wb-compact.gif">
   <img src="media/wb.gif" width="100%" alt="六级先锁存读数，再在 WB 选择写回数据。七级先在 MEM2 选择数据，再将其锁存到 w_data。">
 </picture>
 
@@ -150,7 +184,9 @@ EX 对 76 和 4 做加法，得到字节地址 `0x50`。同时，ID 中的 `beq 
 ### 09 上升沿更新寄存器
 
 <picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="media/commit-compact.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="media/commit.svg">
+  <source media="(max-width: 700px)" srcset="media/commit-compact.gif">
   <img src="media/commit.gif" width="100%" alt="两版在各自的写回上升沿更新 x28，写入后第 7、5、3、1、0 位为 1。">
 </picture>
 
@@ -171,6 +207,7 @@ dest=build/film
 python3 -m pip install -r "$a/requirements.txt"
 python3 "$a/render.py" diagrams "$dest/media" --fonts "$FONT_DIR"
 python3 "$a/render.py" lessons "$dest/media" --fonts "$FONT_DIR"
+python3 "$a/sections.py" diagrams "$FONT_DIR" "$dest/media"
 ```
 
 [logic.py](logic.py) 定义双行流水线和九段分解动画。[chapters.py](chapters.py) 定义三维镜头、所选网络和观测顺序。[scene.py](scene.py) 使用 Blender 4.5 LTS、Cycles 和 OptiX 渲染，每帧同时记录版图四角的投影坐标。[film.py](film.py) 根据这四个点将物理网络映射到当前镜头，添加模块图和时刻标注。渲染三维动画需要支持 OptiX 的设备。
@@ -186,6 +223,11 @@ python3 "$a/render.py" movie "$dest/media" --frames "$dest/frames"
 python3 "$a/render.py" webp "$dest/media" --frames "$dest/frames"
 python3 "$a/render.py" gif "$dest/media" --frames "$dest/frames"
 python3 "$a/compact.py" "$FONT_DIR" "$dest/shots" "$dest/media"
+python3 "$a/story.py" frames "$dest/chapters" --shots "$dest/shots" --fonts "$FONT_DIR"
+python3 "$a/story.py" movie "$dest/chapters" --out "$dest/media"
+python3 "$a/story.py" webp "$dest/chapters" --out "$dest/media"
+python3 "$a/story.py" gif "$dest/chapters" --out "$dest/media"
+python3 "$a/sections.py" movie "$FONT_DIR" "$dest/media" --frames "$dest/chapters" --shots "$dest/shots"
 cp "$a/player.html" "$dest/"
 ```
 

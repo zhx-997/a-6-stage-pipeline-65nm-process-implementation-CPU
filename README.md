@@ -1,24 +1,24 @@
 # CPU117 六级与七级 RISC-V 处理器
 
-CPU117 是为第十届全国大学生集成电路创新创业大赛“叩持”赛题设计的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版把取指请求与指令返回分为两级，使指令存储器和数据存储器均可在时钟上升沿采样。
-
-[三维版图视频 · 66 秒](docs/animation/media/chip.mp4?raw=true)　[逐拍对照与分解 · 109 秒](docs/animation/media/execution.mp4?raw=true)　[六级](#六级参赛版)　[七级](#七级同步取指)　[物理实现](#综合与物理实现)　[验证](#本地复现与功能验证)
-
 <picture>
   <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip-compact.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip.png">
-  <source media="(max-width: 700px)" type="image/webp" srcset="docs/animation/media/chip-compact.webp">
-  <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="docs/animation/media/chip.webp">
-  <img src="docs/animation/media/chip.gif" width="100%" alt="CPU117 三维版图示意。六级和七级分别从 PC 取指，经译码、寄存器读取、地址计算和数据存储器访问，把 171 写回 x28。三个特写显示取指地址、访存地址和返回数据的金属走线及过孔。">
+  <source media="(max-width: 700px)" type="image/webp" srcset="docs/animation/media/story-compact.webp">
+  <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="docs/animation/media/story.webp">
+  <img src="docs/animation/media/story.gif" width="100%" alt="九章动画跟踪同一条 LW。由 PC 选中指令，经译码、读寄存器、计算地址、访存和前递，最后写入 x28。电路图与六级、七级的实际布线交替展示。">
 </picture>
 
-**从取指到写回。** 赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器取出指令字 `0x004EAE03`，从 `x29` 读出基址 76，加上偏移量 4，得到字节地址 `0x50`。该地址对应数据存储器的第 20 号字。先前的 `sw x27, 4(x29)` 已将 171 写入此处，本次加载把它读回并写入 `x28`。
+[分章影片 · 85 秒 · 1080p](docs/animation/media/story.mp4?raw=true)　[流水线对照](#architecture)　[分环节动画](#stage-1)　[片上走线](#一条-lw-指令的片上走线)　[六级](#六级参赛版)　[七级](#七级同步取指)　[物理实现](#综合与物理实现)　[验证](#本地复现与功能验证)
 
-首页动图加速播放。[原速视频](docs/animation/media/chip.mp4?raw=true)从第 4 秒开始跟踪六级，从第 33 秒开始跟踪七级。模块图标出当前操作，版图同步显示对应的物理网络。青色表示逻辑 0，金色表示逻辑 1。[镜头与信号对应表](docs/animation/README.md#片上观测点)
+CPU117 是为第十届全国大学生集成电路创新创业大赛“叩持”赛题设计的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版把取指请求与指令返回分为两级，使指令存储器和数据存储器均可在时钟上升沿采样。
+
+**从取指到写回。** 赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器从 `x29` 读出基址 76，加上偏移量 4，得到字节地址 `0x50`。先前的 `sw x27, 4(x29)` 已将 171 写入此处。本次加载把 171 送到两个位置，一路前递给紧随其后的分支指令，另一路在写回上升沿写入 `x28`。
 
 观察台为三维示意。导线、过孔与寄存器位置取自两版核心各自的布线结果。六级参赛工艺为 TSMC 65 nm LP，动画使用 Nangate45 示例库重新实现的核心。七级使用本工程的 SKY130 HD 最终版图。
 
-## 一条 LW 指令的片上走线
+<a name="architecture"></a>
+
+## 六级与七级逐拍对照
 
 <picture>
   <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/system-compact.svg">
@@ -31,12 +31,249 @@ CPU117 是为第十届全国大学生集成电路创新创业大赛“叩持”�
 
 | 环节 | 分解动画 | 本条指令的结果 |
 |---|---|---|
-| 取指 | [① 字下标](docs/animation/README.md#pc) · [② 采样沿](docs/animation/README.md#im) | `PC[11:2] = 32`，取出 `0x004EAE03` |
-| 译码与执行 | [③ 指令字段](docs/animation/README.md#decode) · [④ 读寄存器](docs/animation/README.md#rf) · [⑤ 地址计算](docs/animation/README.md#alu) | `rs1 = 29`，`rd = 28`，`76 + 4 = 80` |
-| 访存与前递 | [⑥ 先写后读](docs/animation/README.md#memory) · [⑦ 分支比较](docs/animation/README.md#forward) | 读出 171，前递给紧随其后的 BEQ |
-| 写回 | [⑧ 选择数据](docs/animation/README.md#wb) · [⑨ 更新寄存器](docs/animation/README.md#commit) | 六级第 577 拍、七级第 581 拍结束时均写入 `x28 = 0x000000AB` |
+| 取指 | [① 字下标](#stage-1) · [② 采样沿](#stage-2) | `PC[11:2] = 32`，取出 `0x004EAE03` |
+| 译码与执行 | [③ 指令字段](#stage-3) · [④ 读寄存器](#stage-4) · [⑤ 地址计算](#stage-5) | `rs1 = 29`，`rd = 28`，`76 + 4 = 80` |
+| 访存与前递 | [⑥ 先写后读](#stage-6) · [⑦ 分支比较](#stage-7) | 读出 171，前递给紧随其后的 BEQ |
+| 写回 | [⑧ 选择数据](#stage-8) · [⑨ 更新寄存器](#stage-9) | 六级第 577 拍、七级第 581 拍结束时均写入 `x28 = 0x000000AB` |
 
-下载仓库后，用浏览器打开 [docs/animation/player.html](docs/animation/player.html)。播放片上数据通路时，切换六级与七级可定位到另一版的同一操作。在逐拍对照总图中选择模块，可跳到该模块的分解动画。空格控制播放，左右方向键逐帧查看。
+上表的编号对应影片的九个章节。① 至 ⑨ 分别说明每次数据交接，同一流水级可以包含多个环节。动画中的拍号取自各自的测试台，六级的仿真周期为 10 ns，七级为 12.50 ns。
+
+[逐拍对照与分解视频 · 109 秒](docs/animation/media/execution.mp4?raw=true) · [总图矢量版](docs/animation/media/system.svg) · [影片时间轴和数据来源](docs/animation/README.md) · [离线播放器](docs/animation/player.html)
+
+<a name="stage-1"></a>
+
+## ① 从 PC 取得指令字下标
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/pc-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/pc.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/pc-compact.gif">
+  <img src="docs/animation/media/pc.gif" width="100%" alt="从 0x2080 选出第 11 至 2 位，形成地址 32，指令存储器读出 0x004EAE03。">
+</picture>
+
+[赛题程序](sim/test_program.hex)从 `0x2000` 开始。当前 PC 比起始地址大 128 字节，每条指令占 4 字节，因此访问从 0 编号的第 32 号指令字。六级和七级都将 `PC[11:2]` 接到指令存储器的地址口。[矢量图](docs/animation/media/pc.svg)
+
+<details>
+<summary>地址位宽与两版接口</summary>
+
+指令存储器共有 1,024 个 32 位字，地址口宽 10 位。字对齐的指令地址最低两位均为 0。硬件直接取第 11 至 2 位，高位不参与这块存储器的字选择。因此这套映射只适用于赛题的存储器窗口。
+
+| 版本 | 取指拍号 | 地址信号 | 存储器下标 |
+|---|---:|---|---:|
+| [六级顶层](rtl/riscv.v) | 572 | `U_IM.addr` | 32 |
+| [七级核心](seven/rtl/riscv7.sv) | 575 | `im_addr` | 32 |
+
+</details>
+
+<a name="stage-2"></a>
+
+## ② 指令存储器采样与返回
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/im-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/im.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/im-compact.gif">
+  <img src="docs/animation/media/im.gif" width="100%" alt="六级用下降沿和紧接的上升沿完成取指。七级在两个相邻上升沿分别采样地址和锁存指令。">
+</picture>
+
+六级 [IM](rtl/IM.v) 在下降沿读出指令，[IR](rtl/IR.v) 在随后的上升沿锁存。七级 [IM7](seven/sim/riscv.sv) 在 IF1 结束的上升沿接收地址，到 IF2 结束时，返回的指令字与请求时保存的 PC 一起进入 ID。[矢量图](docs/animation/media/im.svg)
+
+<details>
+<summary>取指时间预算与 PC 配对</summary>
+
+| 版本 | 采样读地址 | 锁存指令字 | 两边沿间隔 |
+|---|---:|---:|---:|
+| 六级 | 5750 ns | 5755 ns | 5 ns |
+| 七级 | 7231.25 ns | 7243.75 ns | 12.50 ns |
+
+第 576 拍，七级取指端的 `pc` 已经是 `0x2084`，返回的 `im_data` 仍属于 `0x2080`。IF1/IF2 保存的 `f_pc = 0x2080` 和 `f_pred = 0x2084` 随指令进入 ID，供后续执行和预测校验使用。
+
+</details>
+
+<a name="stage-3"></a>
+
+## ③ 将指令字拆分为五个字段
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/decode-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/decode.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/decode-compact.gif">
+  <img src="docs/animation/media/decode.gif" width="100%" alt="从指令字中分别选出操作码、功能码、源寄存器号、立即数和目的寄存器号。">
+</picture>
+
+六级 [ControlUnit](rtl/ControlUnit.v) 与七级 [decode7](seven/rtl/decode.sv) 由操作码和功能码识别出 LW。译码结果指定从 `x29` 读取基址，将偏移量 4 加到基址上，再把读出的字写入 `x28`。[矢量图](docs/animation/media/decode.svg)
+
+<details>
+<summary>0x004EAE03 的字段与数据相关判定</summary>
+
+| 位段 | 字段 | 二进制值 | 用途 |
+|---|---|---|---|
+| 31 至 20 | `imm[11:0]` | `000000000100` | 有符号字节偏移量 +4 |
+| 19 至 15 | `rs1` | `11101` | 源寄存器 x29 |
+| 14 至 12 | `funct3` | `010` | 32 位字 |
+| 11 至 7 | `rd` | `11100` | 目的寄存器 x28 |
+| 6 至 0 | `opcode` | `0000011` | 加载类指令 |
+
+I 型指令的第 24 至 20 位属于立即数。七级译码器给出 `use_a = 1`、`use_b = 0`，相关检测电路只检查实际使用的源寄存器。
+
+</details>
+
+<a name="stage-4"></a>
+
+## ④ 读出基址并扩展立即数
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/rf-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/rf.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/rf-compact.gif">
+  <img src="docs/animation/media/rf.gif" width="100%" alt="两路组合电路并行工作，寄存器堆读出 76，符号扩展电路产生 4，随后同时锁存。">
+</picture>
+
+`0x2064` 处的 `addi x29, x0, 76` 设置了基址。LW 进入 ID 后，寄存器堆读出 `0x0000004C`。同时，立即数扩展电路将 12 位偏移量扩展成 `0x00000004`。两个操作数在同一上升沿进入 ID/EX。[矢量图](docs/animation/media/rf.svg)
+
+<details>
+<summary>读端口、立即数与 ID/EX 寄存器</summary>
+
+| 版本 | 基址通路 | 偏移量通路 | 锁存沿 |
+|---|---|---|---:|
+| [六级 RF](rtl/RF.v) | `true_RD1 → RD1_r` | `Imm32 → Imm32_EX` | 5765 ns |
+| [七级 regfile7](seven/rtl/regfile.sv) | `rf_a → x_a` | `imm → x_imm` | 7256.25 ns |
+
+目的寄存器号 28 与加载控制信号也在这个边沿进入 EX。此后即使译码级已经接收下一条指令，执行级仍使用本条 LW 的操作数。
+
+</details>
+
+<a name="stage-5"></a>
+
+## ⑤ 计算地址与检测加载相关
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/alu-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/alu.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/alu-compact.gif">
+  <img src="docs/animation/media/alu.gif" width="100%" alt="加法器算出 80。同一拍的 BEQ 需要读取 x28，译码级保持一拍，LW 继续进入 MEM1。">
+</picture>
+
+六级第 574 拍、七级第 578 拍，EX 计算出字节地址 `76 + 4 = 80`。此时 ID 已经识别出 `beq x27, x28, +16`。BEQ 要比较的是存储器返回值，而 EX 当前只能提供地址，所以控制器让 BEQ 在 ID 多停留一拍。[六级 ALU](rtl/ALU.v) · [七级执行单元](seven/rtl/execute.sv) · [矢量图](docs/animation/media/alu.svg)
+
+<details>
+<summary>停顿时哪些寄存器保持，哪一级仍然前进</summary>
+
+六级的 `load_use_stall` 置位，`actual_PCWrite` 与 `actual_IRWrite` 同时清零。七级的 `stall = 1` 使 `im_read = 0`，取指和译码寄存器保持原值。下一拍，七级 `x_valid = 0`，而 `m_valid = 1`，LW 继续发出读请求。两版均只在 EX 插入一个空拍。
+
+[六级控制逻辑](rtl/ControlUnit.v) · [七级逐周期波形](seven/README.md#加载相关时序)
+
+</details>
+
+<a name="stage-6"></a>
+
+## ⑥ 同一地址的写入与读出
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/memory-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/memory.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/memory-compact.gif">
+  <img src="docs/animation/media/memory.gif" width="100%" alt="追踪第 20 号存储字。SW 先将 171 写入，LW 随后送出字下标 20，MEM2 读出同一个 171。">
+</picture>
+
+在 `0x2068`，程序将 171 写入 `x27`。下一条 `sw x27, 4(x29)` 把它存入地址 `0x50`。LW 访问同一地址，[DM](rtl/DM.v) 和 [DM7](seven/sim/riscv.sv) 取地址的第 11 至 2 位，得到字下标 20。两次访问之间没有其他写操作。[矢量图](docs/animation/media/memory.svg)
+
+<details>
+<summary>用读写方向、字下标和采样沿核对两次访问</summary>
+
+| 数据口事件 | 六级 | 七级 |
+|---|---|---|
+| SW 在上升沿写入 171 | 第 571 拍，5745 ns | 第 574 拍，7218.75 ns |
+| LW 在上升沿提交地址 20 | 第 575 拍，5785 ns | 第 579 拍，7281.25 ns |
+| 在下降沿观测返回字 | 第 576 拍，5790 ns | 第 580 拍，7287.5 ns |
+
+六级通过 `DMCtrl_MEM` 区分写和读。七级分开驱动 `dm_write` 与 `dm_read`。第 579 拍两者分别为 0 和 1，因此只发出读请求。[波形采样记录](docs/animation/geometry/trace.json)
+
+</details>
+
+<a name="stage-7"></a>
+
+## ⑦ 将读数前递给分支比较器
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/forward-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/forward.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/forward-compact.gif">
+  <img src="docs/animation/media/forward.gif" width="100%" alt="读数一路送入写回寄存器，另一路前递到 BEQ 的第二个操作数。两输入相等，目标地址为 0x2094。">
+</picture>
+
+MEM2 收到的 171 同时送往 MEM2/WB 寄存器和 EX 的前递选择器。BEQ 此时就能比较两个操作数，无需等待 `x28` 完成写回。条件成立，处理器将取指地址纠正为 `0x2084 + 16 = 0x2094`。[前递路径](seven/figures/load-path.svg) · [矢量图](docs/animation/media/forward.svg)
+
+<details>
+<summary>前递选择、比较输入与分支目标</summary>
+
+六级第 576 拍，`forwardB_data = 171`。七级第 580 拍，`sel_b = 0010` 选中 `m2_value`。两版的比较器输入均为 171。分支偏移量以 BEQ 自身的地址 `0x2084` 为基准。更早的 LW 保留写回资格，错误路径中更年轻的指令被冲刷。
+
+[加载与相邻分支波形](seven/figures/load-branch.svg) · [分支恢复过程](#分支误判与恢复)
+
+</details>
+
+<a name="stage-8"></a>
+
+## ⑧ 选择写回数据
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/wb-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/wb.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/wb-compact.gif">
+  <img src="docs/animation/media/wb.gif" width="100%" alt="六级在写回级选择 DR_WB，七级在 MEM2 选择读数并存入 w_data。写回端口得到相同的数据和寄存器号。">
+</picture>
+
+六级先用 `DR_WB` 保存返回字，再由[写回选择器](rtl/MUX_3to1_LMD.v)选择数据。七级将选择提前到 MEM2，用 `q_load` 从存储器读数与执行结果中选出前者，随后锁存到 `w_data`。两版写回端口的寄存器号均为 28，数据均为 171。[矢量图](docs/animation/media/wb.svg)
+
+<details>
+<summary>写回前的三个端口条件</summary>
+
+| 条件 | 六级第 577 拍 | 七级第 581 拍 |
+|---|---|---|
+| 写使能 | `RFWrite_WB = 1` | `rf.commit = 1` |
+| 目的地址 | `WR_WB = 28` | `retire_rd = 28` |
+| 写数据 | `WD = 171` | `retire_data = 171` |
+
+七级还给出 `retire_pc = 0x2080`，可据此核对写回对应的动态指令。下一节直接读取写入边沿后的存储位，检查写数据是否到达指定寄存器。
+
+</details>
+
+<a name="stage-9"></a>
+
+## ⑨ 在上升沿写入 x28
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/commit-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/commit.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/commit-compact.gif">
+  <img src="docs/animation/media/commit.gif" width="100%" alt="写入前存储单元为未知态。上升沿后逐位读出 x28，位 7、5、3、1、0 为 1，共计 171。">
+</picture>
+
+六级在 5805 ns、七级在 7306.25 ns 写入 `x28`。读取写入后的 32 个触发器，第 7、5、3、1、0 位为 1，即 `128 + 32 + 8 + 2 + 1 = 171`。至此，指令字指定的目的寄存器、存储器读数与实际写入结果三者相符。[矢量图](docs/animation/media/commit.svg) · [返回环节索引](#architecture)
+
+<details>
+<summary>存储单元初值与寄存器读端口</summary>
+
+动画中的 `X` 来自门级波形，表示首次写入前存储单元的未知状态。七级[寄存器堆](seven/rtl/regfile.sv)另有 `written` 向量。复位后，尚未写入的字在普通读端口返回 0，同拍写回命中时直接返回旁路数据。写入边沿后，`written[28]` 置位，存储单元输出为 `0x000000AB`。
+
+[六级存储位和布线坐标](docs/animation/geometry/routes6.json) · [七级存储位和布线坐标](docs/animation/geometry/routes7.json)
+
+</details>
+
+## 一条 LW 指令的片上走线
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip-compact.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip.png">
+  <source media="(max-width: 700px)" type="image/webp" srcset="docs/animation/media/chip-compact.webp">
+  <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="docs/animation/media/chip.webp">
+  <img src="docs/animation/media/chip.gif" width="100%" alt="六级与七级各自连续执行一条加载指令，显示片上走线、局部金属层和过孔。">
+</picture>
+
+[三维版图视频 · 66 秒](docs/animation/media/chip.mp4?raw=true)从第 4 秒开始跟踪六级，从第 33 秒开始跟踪七级。模块图标出当前操作，版图同步显示对应的物理网络。青色表示逻辑 0，金色表示逻辑 1。观察台上的两个核心按同一比例放置，分章影片中的并排特写分别放大到各自的版图边界。[镜头与信号对应表](docs/animation/README.md#片上观测点)
+
+下载仓库后，用浏览器打开 [docs/animation/player.html](docs/animation/player.html)。在片上数据通路中切换六级与七级，可定位到另一版的同一操作。在逐拍对照总图中选择模块，可跳到该模块的分解动画。空格控制播放，左右方向键逐帧查看。
 
 <details>
 <summary>展开两版平面布线图，按同一操作核对总线、引脚和寄存器</summary>
