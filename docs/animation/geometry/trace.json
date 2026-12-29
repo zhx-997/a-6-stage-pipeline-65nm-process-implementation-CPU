@@ -1,0 +1,175 @@
+{
+  "6": {
+    "sha256": "67dd43e6dc2cbf002507d40d178b8c92556b100a32a8a4452b8bc538f2db93d7",
+    "cycles": {
+      "IF": 572,
+      "ID": 573,
+      "EX": 574,
+      "MEM1": 575,
+      "MEM2": 576,
+      "WB": 577
+    },
+    "period_ps": 10000,
+    "rtl": {
+      "IF": {
+        "PC": 8320,
+        "U_IM.addr": 32,
+        "in_ins": 5156355,
+        "actual_IRWrite": 1
+      },
+      "ID": {
+        "U_ControlUnit.PC_ID": 8320,
+        "out_ins": 5156355,
+        "rs1": 29,
+        "rd": 28,
+        "Imm32": 4,
+        "true_RD1": 76
+      },
+      "EX": {
+        "PC_EX": 8320,
+        "A": 76,
+        "B": 4,
+        "ALU_result": 80,
+        "load_use_stall": 1,
+        "out_ins": 30247011,
+        "actual_IRWrite": 0,
+        "actual_PCWrite": 0
+      },
+      "MEM1": {
+        "ALU_result_r": 80,
+        "U_DM.Addr": 20,
+        "DMCtrl_MEM": 0,
+        "PC_EX": 0,
+        "U_ControlUnit.WR_MEM": 28
+      },
+      "MEM2": {
+        "RD": 171,
+        "PC_EX": 8324,
+        "forwardB_data": 171,
+        "A": 171,
+        "B": 171,
+        "U_ControlUnit.correct_pc_EX": 8340
+      },
+      "WB": {
+        "WD": 171,
+        "WR_WB": 28,
+        "RFWrite_WB": 1,
+        "WDSel_WB": 1,
+        "DR_WB": 171
+      }
+    },
+    "store": {
+      "pc": 8300,
+      "opcode": 29270563,
+      "cycle": 571,
+      "edge_ps": 5745000,
+      "enable": 1,
+      "addr": 20,
+      "data": 171
+    },
+    "edge_ps": {
+      "IF": 5755000,
+      "ID": 5765000,
+      "EX": 5775000,
+      "MEM1": 5785000,
+      "MEM2": 5795000,
+      "WB": 5805000
+    },
+    "latched": {
+      "out_ins": 5156355,
+      "x28": 171
+    }
+  },
+  "7": {
+    "sha256": "2364f3959127b22dd56d37e78473f3d9c752627704021fd7291fb9e1b253b4dc",
+    "cycles": {
+      "IF1": 575,
+      "IF2": 576,
+      "ID": 577,
+      "EX": 578,
+      "MEM1": 579,
+      "MEM2": 580,
+      "WB": 581
+    },
+    "period_ps": 12500,
+    "rtl": {
+      "IF1": {
+        "pc": 8320,
+        "im_addr": 32,
+        "im_read": 1,
+        "predicted": 8324
+      },
+      "IF2": {
+        "f_pc": 8320,
+        "f_valid": 1,
+        "im_data": 5156355,
+        "f_pred": 8324
+      },
+      "ID": {
+        "d_pc": 8320,
+        "insn": 5156355,
+        "rs1": 29,
+        "rd": 28,
+        "imm": 4,
+        "rf_a": 76,
+        "load": 1
+      },
+      "EX": {
+        "x_pc": 8320,
+        "x_imm": 4,
+        "a": 76,
+        "result": 80,
+        "insn": 30247011,
+        "stall": 1,
+        "im_read": 0
+      },
+      "MEM1": {
+        "m_result": 80,
+        "m_rd": 28,
+        "dm_addr": 20,
+        "dm_read": 1,
+        "dm_write": 0,
+        "x_valid": 0
+      },
+      "MEM2": {
+        "dm_rdata": 171,
+        "m2_value": 171,
+        "sel_b": 2,
+        "a": 171,
+        "b": 171,
+        "x_pc": 8324,
+        "redirect": 1,
+        "actual": 8340
+      },
+      "WB": {
+        "retire_pc": 8320,
+        "retire_valid": 1,
+        "retire_rd": 28,
+        "retire_data": 171,
+        "rf.commit": 1
+      }
+    },
+    "store": {
+      "pc": 8300,
+      "opcode": 29270563,
+      "cycle": 574,
+      "edge_ps": 7218750,
+      "enable": 1,
+      "addr": 20,
+      "data": 171
+    },
+    "edge_ps": {
+      "IF1": 7231250,
+      "IF2": 7243750,
+      "ID": 7256250,
+      "EX": 7268750,
+      "MEM1": 7281250,
+      "MEM2": 7293750,
+      "WB": 7306250
+    },
+    "latched": {
+      "insn": 5156355,
+      "written28": 1
+    }
+  }
+}

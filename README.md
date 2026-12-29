@@ -1,12 +1,45 @@
 # CPU117 六级与七级 RISC-V 处理器
 
-CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛题的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版将取指拆为两级，指令和数据端口均在上升沿采样。
+CPU117 是为第十届全国大学生集成电路创新创业大赛“叩持”赛题设计的 32 位单发射顺序处理器。六级参赛版采用两级访存和动态分支预测。七级重构版把取指请求与指令返回分为两级，使指令存储器和数据存储器均可在时钟上升沿采样。
 
-[逐步回放包](docs/CPU117-LW.zip) · [六级](#六级参赛版) · [七级](#七级同步取指) · [分支恢复](#分支误判与恢复) · [验证](#本地复现与功能验证)
+[三维版图视频 · 66 秒](docs/animation/media/chip.mp4?raw=true)　[逐拍对照与分解 · 109 秒](docs/animation/media/execution.mp4?raw=true)　[六级](#六级参赛版)　[七级](#七级同步取指)　[物理实现](#综合与物理实现)　[验证](#本地复现与功能验证)
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip-compact.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip.png">
+  <source media="(max-width: 700px)" type="image/webp" srcset="docs/animation/media/chip-compact.webp">
+  <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="docs/animation/media/chip.webp">
+  <img src="docs/animation/media/chip.gif" width="100%" alt="CPU117 三维版图示意。六级和七级分别从 PC 取指，经译码、寄存器读取、地址计算和数据存储器访问，把 171 写回 x28。三个特写显示取指地址、访存地址和返回数据的金属走线及过孔。">
+</picture>
+
+**从取指到写回。** 赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器取出指令字 `0x004EAE03`，从 `x29` 读出基址 76，加上偏移量 4，得到字节地址 `0x50`。该地址对应数据存储器的第 20 号字。先前的 `sw x27, 4(x29)` 已将 171 写入此处，本次加载把它读回并写入 `x28`。
+
+首页动图加速播放。[原速视频](docs/animation/media/chip.mp4?raw=true)从第 4 秒开始跟踪六级，从第 33 秒开始跟踪七级。模块图标出当前操作，版图同步显示对应的物理网络。青色表示逻辑 0，金色表示逻辑 1。[镜头与信号对应表](docs/animation/README.md#片上观测点)
+
+观察台为三维示意。导线、过孔与寄存器位置取自两版核心各自的布线结果。六级参赛工艺为 TSMC 65 nm LP，动画使用 Nangate45 示例库重新实现的核心。七级使用本工程的 SKY130 HD 最终版图。
 
 ## 一条 LW 指令的片上走线
 
-赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器读出 `x29 = 76`，加上偏移量 4，访问字节地址 `0x50`，将第 20 号存储字中的 171 写入 `x28`。
+<picture>
+  <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/system-compact.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/system.svg">
+  <source media="(max-width: 700px)" srcset="docs/animation/media/system-compact.gif">
+  <img src="docs/animation/media/system.gif" width="100%" alt="按各自取指后的相对拍数对齐六级和七级流水线。相同的加载指令依次经过指令存储器、寄存器堆、ALU、两级访存和写回端口，最后沿虚线返回寄存器堆。">
+</picture>
+
+**七级增加的一拍位于取指端。** 两版均以发出取指请求的周期为第 1 拍。第 2 拍，六级已经开始译码，七级仍在 IF2 将指令字与取指时保存的 PC 配对。从译码开始，两版都经过 ID、EX、MEM1、MEM2 和 WB。虚线标出从 WB 返回寄存器堆的写数据通路。
+
+| 环节 | 分解动画 | 本条指令的结果 |
+|---|---|---|
+| 取指 | [① 字下标](docs/animation/README.md#pc) · [② 采样沿](docs/animation/README.md#im) | `PC[11:2] = 32`，取出 `0x004EAE03` |
+| 译码与执行 | [③ 指令字段](docs/animation/README.md#decode) · [④ 读寄存器](docs/animation/README.md#rf) · [⑤ 地址计算](docs/animation/README.md#alu) | `rs1 = 29`，`rd = 28`，`76 + 4 = 80` |
+| 访存与前递 | [⑥ 先写后读](docs/animation/README.md#memory) · [⑦ 分支比较](docs/animation/README.md#forward) | 读出 171，前递给紧随其后的 BEQ |
+| 写回 | [⑧ 选择数据](docs/animation/README.md#wb) · [⑨ 更新寄存器](docs/animation/README.md#commit) | 六级第 577 拍、七级第 581 拍结束时均写入 `x28 = 0x000000AB` |
+
+下载仓库后，用浏览器打开 [docs/animation/player.html](docs/animation/player.html)。播放片上数据通路时，切换六级与七级可定位到另一版的同一操作。在逐拍对照总图中选择模块，可跳到该模块的分解动画。空格控制播放，左右方向键逐帧查看。
+
+<details>
+<summary>展开两版平面布线图，按同一操作核对总线、引脚和寄存器</summary>
 
 <picture>
   <source media="(max-width: 700px)" srcset="seven/figures/chip-lw-compact.gif">
@@ -15,9 +48,13 @@ CPU117 是第十届全国大学生集成电路创新创业大赛“叩持”赛�
 
 **两幅图按操作对齐。** 青色和黄色分别表示该信号位采样时的逻辑 0 和 1。方块标出接口引脚，圆点标出寄存器单元，图下方按高位到低位排列总线各位。每帧只突出当前观测信号，其他流水级仍可并行工作。
 
-**版图来源**　六级图由参赛 RTL 使用 Nangate45 示例库重新布局布线，参赛原工艺为 TSMC 65 nm LP。七级图取自本工程的 SKY130 HD 最终版图。两版均将指令和数据存储器置于核外，按各自的版图尺寸绘制。[信号与版图的对应方法](synth/illustration/README.md)
+两版均将指令存储器和数据存储器置于核外。图中分别按各自的版图边界缩放，底部尺寸线给出版图边长。[信号与版图的对应方法](synth/illustration/README.md)
 
 **逐步回放**　解压[离线演示包](docs/CPU117-LW.zip)，用浏览器打开 `CPU117-LW.html`。左右方向键切换观测点，空格控制播放。切换六级和七级时，模块图和片上走线保持在同一操作。
+
+</details>
+
+## 工程版本
 
 | 版本 | 源码与顶层 | 工艺与时钟约束 |
 |---|---|---|

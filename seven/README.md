@@ -24,6 +24,8 @@ CPU117 七级版采用 32 位定长指令、单发射和顺序提交，支持 20
 
 ### 单条加载指令的执行过程
 
+[三维版图视频](../docs/animation/media/chip.mp4?raw=true)从第 33 秒开始跟踪七级核心。第 49 秒和第 55 秒分别放大读地址 `dm_addr[4]` 与返回数据 `dm_rdata[7]` 的局部互连。两处坐标取自 SKY130 HD 最终版图。[片上观测点](../docs/animation/README.md#片上观测点) · [取指采样沿](../docs/animation/README.md#im) · [读数前递](../docs/animation/README.md#forward)
+
 <picture>
   <source media="(max-width: 700px)" srcset="figures/lw-7stage-compact.gif">
   <img src="figures/lw-7stage.gif" alt="七级 LW 从第 575 拍 IF1 发出请求到第 581 拍 WB 提交，逐级显示输入、控制信号、输出和锁存时刻">

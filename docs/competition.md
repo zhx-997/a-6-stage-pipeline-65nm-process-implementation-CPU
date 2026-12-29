@@ -22,6 +22,8 @@
 
 ## 单条加载指令的执行过程
 
+[三维版图视频](animation/media/chip.mp4?raw=true)的第 4 至 31 秒跟踪六级核心。取指特写标出 `U_IM_addr[5]` 从 M1 到 M6 的连接。动画采用参赛 RTL 在 Nangate45 示例库下的独立实现，原工艺及其综合约束见[参赛报告](design_report.pdf)第 5 节。[逐拍对照与模块分解](animation/README.md)
+
 <picture>
   <source media="(max-width: 700px)" srcset="../seven/figures/lw-6stage-compact.gif">
   <img src="../seven/figures/lw-6stage.gif" alt="六级 LW 逐级执行。地址 0x2080，指令字 0x004EAE03，写回 x28 的值为 171">
