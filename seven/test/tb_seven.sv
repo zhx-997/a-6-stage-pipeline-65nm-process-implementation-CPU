@@ -8,12 +8,16 @@ module tb_seven;
     wire [31:0] dm_wdata = board.dm_wdata, retire_pc = board.retire_pc;
     wire [31:0] retire_data = board.retire_data;
     wire [4:0] retire_rd = board.retire_rd;
+    wire [3:0] dm_wstrb = board.dm_wstrb, fault_cause = board.fault_cause;
     always #6.25 clk = ~clk;
 
     reg [31:0] expected_dm [0:1023];
-    wire [42:0] request = {dm_write, dm_addr, (dm_write ? dm_wdata : board.U_DM.memory[dm_addr])};
+    wire [31:0] mask = {{8{dm_wstrb[3]}}, {8{dm_wstrb[2]}}, {8{dm_wstrb[1]}}, {8{dm_wstrb[0]}}};
+    wire [46:0] request = {dm_write, dm_wstrb, dm_addr,
+                           (dm_write ? dm_wdata & mask : board.U_DM.memory[dm_addr])};
     reg [68:0] trace [0:4095];
-    reg [42:0] bus [0:4095];
+    reg [46:0] bus [0:4095];
+    reg [3:0] expected_cause;
     integer count, accesses, stop_pc, i, fd;
     integer cycle = 0, commits = 0, transactions = 0, writes = 0, last_write = 0, last_commit = 0;
     integer branches = 0, misses = 0, stalls = 0, redirects = 0;
@@ -21,12 +25,13 @@ module tb_seven;
     reg checking = 0;
 
     always @(posedge clk) begin
-        if (rst && (dm_read || dm_write || retire_valid || im_read))
+        if (rst && {dm_read,dm_write,retire_valid,im_read,dm_wstrb} !== 8'b0)
             $fatal(1, "Side effect during reset");
         if (checking && !rst) begin
-            if ((^{im_read,dm_read,dm_write,retire_valid,fault}) === 1'bx)
+            if ((^{im_read,dm_read,dm_write,dm_wstrb,retire_valid,fault}) === 1'bx)
                 $fatal(1, "Unknown control signal at cycle %0d", cycle);
             if (dm_write && dm_read) $fatal(1, "Conflicting data requests");
+            if (dm_write != (|dm_wstrb)) $fatal(1, "Invalid byte enables");
             if (dm_write || dm_read) begin
                 if (transactions >= accesses || request !== bus[transactions])
                     $fatal(1, "Bus[%0d] expected=%h got=%h", transactions, bus[transactions], request);
@@ -37,7 +42,8 @@ module tb_seven;
 
     initial begin
         if (!$value$plusargs("NAME=%s", name) || !$value$plusargs("COUNT=%d", count) ||
-            !$value$plusargs("ACCESSES=%d", accesses) || !$value$plusargs("STOP=%d", stop_pc))
+            !$value$plusargs("ACCESSES=%d", accesses) || !$value$plusargs("STOP=%d", stop_pc) ||
+            !$value$plusargs("CAUSE=%d", expected_cause))
             $fatal(1, "Missing test parameters");
         folder = {"build/", name, "/"};
         $readmemh({folder, "im.hex"}, board.U_IM.memory);
@@ -89,11 +95,15 @@ module tb_seven;
                 end
             end
         end
-        if (fault !== 1 || retire_pc !== stop_pc || commits != count || transactions != accesses)
-            $fatal(1, "%s bad stop PC=%h commits=%0d bus=%0d", name, retire_pc, commits, transactions);
+        if ({fault,retire_valid,im_read,dm_read,dm_write} !== 5'b10000 ||
+            fault_cause !== expected_cause || retire_pc !== stop_pc ||
+            commits != count || transactions != accesses)
+            $fatal(1, "%s stop PC=%h cause=%d expected=%d commits=%0d bus=%0d",
+                   name, retire_pc, fault_cause, expected_cause, commits, transactions);
         repeat (4) begin
             @(negedge clk);
-            if ({fault,retire_valid,im_read,dm_read,dm_write} !== 5'b10000 || retire_pc !== stop_pc)
+            if ({fault,retire_valid,im_read,dm_read,dm_write} !== 5'b10000 ||
+                fault_cause !== expected_cause || retire_pc !== stop_pc)
                 $fatal(1, "Fault was not held");
         end
         for (i = 0; i < 1024; i = i + 1)
@@ -110,11 +120,15 @@ module tb_seven;
 `endif
         end
 `ifndef NETLIST
-        if (name == "immediate" && stalls != 0)
-            $fatal(1, "Immediate bits caused a false load dependency");
+        if ((name == "immediate" || name == "upper" || name == "copy") && stalls != 0)
+            $fatal(1, "Unnecessary load stall");
+        if (name == "base" && stalls != 2) $fatal(1, "Store address hazards");
 `endif
-        $display("PASS seven %s commits=%0d requests=%0d writes=%0d last_write=%0d last_commit=%0d",
-                 name, commits, transactions, writes, last_write, last_commit);
+        if (name == "copy" && last_commit != count + 5) $fatal(1, "Store data stall");
+        if (name == "short" && last_commit != count + 5 + 1 + 2 + 3)
+            $fatal(1, "Unexpected short jump timing");
+        $display("PASS seven %s commits=%0d requests=%0d writes=%0d last_write=%0d last_commit=%0d cause=%0d",
+                 name, commits, transactions, writes, last_write, last_commit, fault_cause);
         $finish;
     end
 endmodule

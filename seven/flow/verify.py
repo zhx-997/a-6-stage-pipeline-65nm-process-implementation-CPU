@@ -62,8 +62,9 @@ def main():
     for stage in ("rtl-test", "gate-synth", "gate-route"):
         lines = (Path("build") / f"{stage}.log").read_text(encoding="utf-8").splitlines()
         runs.append([line for line in lines if line.startswith("PASS seven ")])
-        require(lines[-1].endswith("programs=23 commits=5057 requests=1053"), stage)
-    require(len(set(runs[0])) == 23 and runs[0] == runs[1] == runs[2], "Gate / RTL timing mismatch")
+        require(lines[-1].endswith("programs=51 commits=9631 requests=2373"), stage)
+    require(len(runs[0]) == len(set(runs[0])) == 51 and runs[0] == runs[1] == runs[2],
+            "Gate / RTL timing mismatch")
 
     layout = db.Layout()
     layout.read(str(results / "6_final.gds"))

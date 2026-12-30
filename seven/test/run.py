@@ -54,9 +54,9 @@ def main():
     executable = f"build/{tag}.vvp"
     run(["iverilog", "-g2012", "-s", "tb_seven", "-o", executable,
          *sources, "seven/sim/riscv.sv", "seven/test/tb_seven.sv"], check=True)
-    for name, count, accesses, stop in runs:
+    for name, count, accesses, stop, cause in runs:
         cmd = ["vvp", executable, f"+NAME={name}", f"+COUNT={count}",
-               f"+ACCESSES={accesses}", f"+STOP={stop}"]
+               f"+ACCESSES={accesses}", f"+STOP={stop}", f"+CAUSE={cause}"]
         if name == "contest" and args.vcd:
             cmd.append("+VCD")
         invoke(cmd, f"{name}/{tag}.log", "PASS seven ")

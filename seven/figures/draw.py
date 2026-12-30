@@ -126,7 +126,8 @@ def waveforms(root):
                           "sel_b:sel@x_valid","b:s@x_valid","dm_write","dm_wdata:s@dm_write"])
     v = Capture(root/"retarget.vcd")
     v.expect(6,x_pc=0x200c,actual=0x2018)
-    v.expect(15,x_pc=0x200c,x_pred=0x2018,actual=0x2028,redirect=1)
+    v.expect(14,x_pc=0x200c,x_pred=0x2018,actual=0x2028,redirect=1)
+    v.expect(15,pc=0x2028,im_read=1)
     wave(v,"retarget",13,6,["pc:4","d_pc:4@d_valid","x_valid","x_pc:4@x_valid","x_pred:4@control",
                             "actual:4@control","redirect","im_read"])
     q = Capture(root/"immediate.vcd")
@@ -148,7 +149,7 @@ def capture():
         for item in ("im", "dm", "trace", "bus"):
             shutil.copyfile(build/name/(item+".hex"),dest/(item+".hex"))
         subprocess.run(["vvp",build/"rtl.vvp",f"+NAME={name}",f"+COUNT={commits}",
-                        f"+ACCESSES={accesses}",f"+STOP={stop}","+VCD"],cwd=job,check=True)
+                        f"+ACCESSES={accesses}",f"+STOP={stop}","+CAUSE=2","+VCD"],cwd=job,check=True)
         shutil.copyfile(job/"build/contest.vcd",root/(name+".vcd"))
     return root
 
