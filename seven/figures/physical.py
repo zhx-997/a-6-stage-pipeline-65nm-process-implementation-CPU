@@ -21,7 +21,7 @@ PDF_META = {"Creator": None, "CreationDate": None, "Producer": None}
 def extract(gds):
     import gdstk
 
-    meta = json.loads((HERE.parent/"results/metrics.json").read_text(encoding="utf-8"))
+    meta = json.loads((HERE.parent/"results/rv32i/metrics.json").read_text(encoding="utf-8"))
     if sha256(gds.read_bytes()).hexdigest() != meta["sha256"]["6_final.gds"]:
         raise ValueError("GDS and archived analysis do not match")
     lib = gdstk.read_gds(str(gds))
@@ -47,7 +47,7 @@ def extract(gds):
     assert sum(counts.values()) == meta["gds_standard_cell_instances"]
     assert counts["fill"] == meta["fill_instances"]
     assert abs(sum(area.values())-meta["nonfill_area_um2"]) < 1
-    assert counts == {"seq":2178,"tap":3360,"logic":5373,"fill":22038}
+    assert counts == {"seq":2213,"tap":3558,"logic":5964,"fill":23302}
     print(counts,area)
     with (DATA/"cells.csv").open("w",encoding="ascii",newline="") as dest:
         writer=csv.writer(dest,lineterminator="\n")
@@ -71,8 +71,10 @@ def extract(gds):
         i,j=int(40*y/y1),int(40*x/x1)
         bins[i,j]=max(bins[i,j],int(uv))
     assert bins.min()>=0 and round(1.8-bins.max()/1e6,6)==meta["min_supply_V"]
-    assert np.allclose(np.percentile(values[:,0],[50,95,100]), [29,84,333])
-    assert np.allclose(values[values[:,0].argmax()][1:],[247.48,254.32])
+    assert np.allclose(np.percentile(values[:,0],[50,95,100]), [30,86,250])
+    peaks = values[values[:,0] == bins.max(), 1:]
+    assert peaks.shape == (2, 2)
+    assert np.allclose(peaks[peaks[:,0].argsort()], [[144.90,360.40], [441.14,422.96]])
     np.savetxt(DATA/"drop.csv",bins,delimiter=",",fmt="%d")
 
 
@@ -81,7 +83,7 @@ def underlays():
     OUT.mkdir(exist_ok=True)
     with (DATA/"cells.csv").open(encoding="ascii",newline="") as src:
         rows=list(csv.DictReader(src))
-    assert len(rows)==10911
+    assert len(rows)==11735
     for kind, color in CELL_COLORS.items():
         key = Figure(figsize=(.5,.5), facecolor=color)
         key.savefig(OUT/f"key-{kind}.pdf", facecolor=color, metadata=PDF_META)
@@ -92,13 +94,13 @@ def underlays():
         inks.append(CELL_COLORS[c["kind"]])
     fig=Figure(figsize=(4,4))
     ax=fig.add_axes([0,0,1,1])
-    ax.set(xlim=(0,506.695), ylim=(0,506.695))
+    ax.set(xlim=(0,517.985), ylim=(0,517.985))
     ax.set_axis_off()
     ax.add_collection(PolyCollection(shapes,facecolors=inks,edgecolors="none",linewidths=0))
     fig.savefig(OUT/"cells.pdf",metadata=PDF_META)
     data=np.loadtxt(DATA/"drop.csv",delimiter=",",dtype=int)
-    assert data.shape==(40,40) and data.min()>=0 and data.max()==333
-    norm = Normalize(vmin=0, vmax=360)
+    assert data.shape==(40,40) and data.min()>=0 and data.max()==250
+    norm = Normalize(vmin=0, vmax=250)
     cmap = colormaps["viridis"]
     # Sample each colour interval at its midpoint, on the same linear µV scale.
     scale = norm.inverse((np.arange(cmap.N)+.5) / cmap.N)[None,:]

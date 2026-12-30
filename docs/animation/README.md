@@ -1,4 +1,31 @@
-# CPU117 单条加载指令的数据通路
+# CPU117 七级 RV32I 指令与版图回放
+
+[40 条指令 · 4 分钟](media/rv32i.mp4?raw=true)　[七级设计报告 · Word](../CPU117-seven-stage.docx)　[离线播放器](player.html)
+
+## 七级指令回放
+
+[完整影片](media/rv32i.mp4?raw=true)按指令类别编排。每段 6 秒，合计 5,760 帧。各段使用各自测试程序的周期编号。流水级中的十六进制数为 PC，金色标出当前指令及其异常传递。下方显示本条指令的关键输入和最终结果。程序首条指令 ADDI、ORI、LUI 从首个下降沿的 IF2 开始显示。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/rv32i.svg">
+  <img src="media/rv32i.gif" width="100%" alt="48 秒节选，展示 SLT、SLTU、LB、LBU、SH、BEQ、ECALL、EBREAK。">
+</picture>
+
+| 起点 | 指令类别 | 观察内容 |
+|---|---|---|
+| 00:00 | 10 条寄存器运算 | 比较 SLT 与 SLTU 对符号位的处理 |
+| 01:00 | 9 条立即数运算 | 比较立即数扩展和 5 位移位量 |
+| 01:54 | LUI、AUIPC | 高位立即数与当前 PC 的关系 |
+| 02:06 | 5 条加载 | LB 与 LBU 读取同一字节，扩展为不同结果 |
+| 02:36 | SB、SH、SW | 第 9 拍 SH 写使能为 1100，只更新高半字 |
+| 02:54 | 6 条分支 | 正确目标已经在 IF2 时只丢弃错误路径 |
+| 03:30 | JAL、JALR | 直接和间接目标、链接地址、预测纠正 |
+| 03:42 | FENCE | 前序存储和后续加载按序完成 |
+| 03:48 | ECALL、EBREAK | 两次测试在第 9 拍分别报告 11 和 3 |
+
+从 [15 组仿真](rv32i_trace.py)采集波形，最终选用 13 组程序中的 40 个实例。每条记录包含机器字、指令地址、实际输入、流水级地址、数据端口和写回或异常结果，见 [rv32i.json](geometry/rv32i.json)。ECALL 和 EBREAK 以完整机器字、硬件译码信号及异常原因交叉核对。
+
+## 单条加载指令的数据通路
 
 [分章影片 · 2 分 25 秒](media/story.mp4?raw=true)　[三维版图 · 66 秒](media/chip.mp4?raw=true)　[逐拍分解 · 109 秒](media/execution.mp4?raw=true)　[片上观测点](#片上观测点)　[复现方法](#复现方法)　[返回工程首页](../../README.md)
 
@@ -13,7 +40,7 @@
 
 两版按指令进入流水线后的相对拍数对齐。图中的拍号来自各自的测试台。六级采用 10 ns 仿真周期，七级采用 12.50 ns 仿真周期。两版的复位时序与前序指令执行时间不同，指令在流水线中占用的拍数应从各自的取指请求算起。[静态总图](media/system.svg)
 
-下载仓库后，在浏览器打开 [player.html](player.html)，保留同级的 `media` 目录。默认播放页为分章影片，点击画面下方编号可以切换章节。片上走线页可在同一个操作间切换六级与七级。逐拍分解页可从总图的 PC、IM、RF、ALU、DM、MEM2 或 WB 进入相应的过程。空格控制播放，左右方向键逐帧查看。三部视频均为 1920 × 1080、每秒 24 帧。
+下载仓库后，在浏览器打开 [player.html](player.html)，保留同级的 `media` 目录。默认页可按 40 个助记符选播，在本地文件地址后附加 `#SH` 等助记符可直接定位。分章影片可用画面底部编号跳转，片上走线页可切换六级与七级，逐拍分解页可从总图进入各模块。空格控制播放，左右方向键逐帧查看。四部视频均为 1920 × 1080、每秒 24 帧。
 
 ## 分章影片时间轴
 
@@ -58,12 +85,12 @@
 | 起始时刻 | 信号 | 过孔中心坐标（µm） | 观察范围 | [局部几何](geometry) |
 |---:|---|---|---|---|
 | 8.5 秒 | 六级 `U_IM_addr[5]` | (68.695, 176.190) | M1 至 M6 | [fetch.npz](geometry/fetch.npz) |
-| 49 秒 | 七级 `dm_addr[4]` | (251.620, 262.140) | M1 至 M4 | [address.npz](geometry/address.npz) |
-| 55 秒 | 七级 `dm_rdata[7]` | (255.530, 13.940) | M1 至 M3 | [return.npz](geometry/return.npz) |
+| 49 秒 | 七级 `dm_addr[4]` | (225.630, 202.300) | M1 至 M3 | [address.npz](geometry/address.npz) |
+| 55 秒 | 七级 `dm_rdata[7]` | (315.790, 15.810) | M1 至 M2 | [return.npz](geometry/return.npz) |
 
-观察台、载片和探针是 Blender 示意模型。左侧六级核心用参赛 RTL 和 Nangate45 示例库重新布局布线，边长 239.735 µm。参赛版 TSMC 65 nm LP 的综合结果见[原报告](../design_report.pdf)第 5 节。右侧七级核心取自 SKY130 HD 最终版图，边长 506.695 µm。两版核心在观察台上按相同的平面比例放置。
+观察台、载片和探针是 Blender 示意模型。左侧六级核心用参赛 RTL 和 Nangate45 示例库重新布局布线，边长 239.735 µm。参赛版 TSMC 65 nm LP 的综合结果见[原报告](../design_report.pdf)第 5 节。右侧七级核心取自 [RV32I 版 SKY130 HD 最终版图](../../seven/results/rv32i/metrics.json)，边长 517.985 µm。两版核心在观察台上按相同的平面比例放置。
 
-全片图由 GDS 金属层投影构成。特写从对应的 DEF 网络端点出发，逐层检查 GDS 中的金属与过孔。只有相邻两层金属都覆盖同一过孔，才沿该处继续追踪。七级地址特写省去了遮挡目标过孔的其他 M4 走线及其 V3。六级采用 `NangateOpenCellLibrary.tech.lef` 给出的高度和厚度，七级采用 [SKY130 工艺剖面标注](https://github.com/google/skywater-pdk/blob/main/docs/_static/metal_stack.svg)。轮廓加宽、表面反光和亮度变化用于区分连线，信号值来自零延迟门级仿真。视频播放时间只用于定位镜头。
+全片图由 GDS 金属层投影构成。特写从对应的 DEF 网络端点出发，逐层检查 GDS 中的金属与过孔。只有相邻两层金属都覆盖同一过孔，才沿该处继续追踪。七级地址特写隐藏相邻的 M3 走线和 V2 过孔，露出目标网络从 M2 到 M3 的转接。六级采用 `NangateOpenCellLibrary.tech.lef` 给出的高度和厚度，七级采用 [SKY130 工艺剖面标注](https://github.com/google/skywater-pdk/blob/main/docs/_static/metal_stack.svg)。轮廓加宽、表面反光和亮度变化用于区分连线，信号值来自零延迟门级仿真。视频播放时间只用于定位镜头。
 
 ## 分解动画
 
@@ -194,6 +221,16 @@ EX 对 76 和 4 做加法，得到字节地址 `0x50`。同时，ID 中的 `beq 
 
 ## 复现方法
 
+在仓库根目录运行以下命令可重新生成 40 条指令影片和节选。使用 Python 3.14、Icarus Verilog 13 和七级测试依赖。将 `FONT_DIR` 设为包含下文所列字体的目录。若使用仓库内已保存的 rv32i.json，可直接运行最后一行。
+
+```sh
+set -e
+python3 -m pip install -r seven/test/requirements.txt -r docs/animation/requirements.txt
+python3 seven/test/run.py
+python3 docs/animation/rv32i_trace.py
+python3 docs/animation/rv32i.py "$FONT_DIR" docs/animation/media
+```
+
 ### 从观测数据生成动画
 
 仓库已经保存[两版的波形采样](geometry/trace.json)、[六级网络](geometry/routes6.json)、[七级网络](geometry/routes7.json)、GDS 平面投影和三个局部窗口。直接重绘时可从这些数据开始。以下命令在仓库根目录执行，输出写入 `build/film`。渲染脚本使用 Python 3.14、Skia、Pillow、OpenCV 和 FFmpeg，依赖版本见 [requirements.txt](requirements.txt)。
@@ -217,7 +254,7 @@ set -e
 a=docs/animation
 dest=build/film
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
-  --python "$a/scene.py" -- --out "$dest/shots" --size 1920 --samples 32
+  --python "$a/scene.py" -- --out "$dest/shots" --size 1920 --samples 10
 python3 "$a/render.py" composite "$dest/frames" --shots "$dest/shots" --fonts "$FONT_DIR"
 python3 "$a/render.py" movie "$dest/media" --frames "$dest/frames"
 python3 "$a/render.py" webp "$dest/media" --frames "$dest/frames"
@@ -228,6 +265,7 @@ python3 "$a/story.py" movie "$dest/chapters" --out "$dest/media"
 python3 "$a/story.py" webp "$dest/chapters" --out "$dest/media"
 python3 "$a/story.py" gif "$dest/chapters" --out "$dest/media"
 python3 "$a/sections.py" movie "$FONT_DIR" "$dest/media" --frames "$dest/chapters" --shots "$dest/shots"
+python3 "$a/rv32i.py" "$FONT_DIR" "$dest/media"
 cp "$a/player.html" "$dest/"
 ```
 

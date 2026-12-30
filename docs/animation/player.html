@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
-<title>CPU117 · 一条加载指令的数据通路</title>
+<title>CPU117 · 七级 RV32I 40 条指令与六级赛题对照</title>
 <style>
 :root{color-scheme:dark;--paper:#111214;--ink:#f8f8f7;--soft:#b5b7b9;--line:#434448;--accent:#ffc567;--hover:#242629;--on:#121417;--serif:"Noto Serif SC","Songti SC","STSong",SimSun,serif;--mono:Consolas,"Liberation Mono",monospace}
 body.logic{color-scheme:light;--paper:#f6f6f3;--ink:#121518;--soft:#535a60;--line:#c7cbcd;--accent:#004951;--hover:#e4e9e9;--on:white}
@@ -55,6 +55,8 @@ svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
 #deck:fullscreen{background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #deck:fullscreen .view,#deck:fullscreen .controls{width:min(100vw,calc((100vh - 111px)*16/9))}
 .head{min-height:42px;margin-bottom:13px}
+body.isa #chapters{max-height:clamp(320px,61vh,760px);overflow-y:auto;overscroll-behavior:contain}
+body.isa .chapter{padding-block:8px;font-family:var(--mono)}
 #versions button{padding:4px 13px}
 .chapter{display:grid;width:100%;align-items:center;grid-template-columns:31px 1fr auto;text-align:left;gap:5px;border-top:1px solid var(--line);font-size:16px;padding:clamp(8px,1.42vh,16px) 7px}
 .chapter:last-child{border-bottom:1px solid var(--line)}
@@ -83,7 +85,7 @@ svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
  .marks{width:100%;gap:14px;justify-content:space-between}
  .marks small{font-size:14px;padding-left:12px}
  h1{font-size:30px}
- header>.tabs{width:100%}
+ header>.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
  header>.tabs button{flex:1;padding:5px}
  .controls{padding-top:9px}
  .transport{gap:3px;flex-wrap:wrap;margin-top:5px}
@@ -101,14 +103,15 @@ svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
 <body>
 <main>
   <header>
-    <div class="marks"><h1>CPU117</h1><small>0x2080 · lw x28, 4(x29)</small></div>
+    <div class="marks"><h1>CPU117</h1><small id="subject">RV32I · 40 条指令</small></div>
     <nav class="tabs" aria-label="回放内容">
+      <button id="isa" aria-pressed="false">40 条指令</button>
       <button id="story" aria-pressed="true">分章影片</button>
       <button id="physical" aria-pressed="false">片上走线</button>
       <button id="logical" aria-pressed="false">逐拍分解</button>
     </nav>
   </header>
-  <section class="content" aria-label="加载指令回放">
+  <section class="content" aria-label="指令与版图回放">
     <div>
       <div id="deck">
         <div class="view">
@@ -195,14 +198,17 @@ const descriptions = [
 ]
 const inserts = [
   [8.5,11.5,"六级取指地址的第 5 位为 1。圆环定位到全片图的对应坐标，特写显示 M1 至 M6 的局部互连。"],
-  [49,52,"第 20 号字的地址第 4 位为 1。这里移去相邻的 M4 走线与过孔，显示所选网络的 M3 到 M4 转接。"],
-  [55,58,"读回的 0xAB 中，第 7 位为 1。这里显示该信号在 M1 至 M3 之间的金属与过孔。"]
+  [49,52,"第 20 号字的地址第 4 位为 1。隐藏相邻的 M3 走线和 V2 过孔，观察该地址信号从 M2 到 M3 的转接。"],
+  [55,58,"读回的 0xAB 中，第 7 位为 1。这里显示该信号在 M1 和 M2 之间的金属与过孔。"]
 ]
 let view = "", depth = 6, active = -1, looping = false, loopRange = null, lastKey = ""
 const pad = n => String(n).padStart(2,"0")
 const clock = value => pad(Math.floor(value/60))+":"+pad(Math.floor(value%60))
-const duration = () => ({story:145,logical:109,physical:66})[view]
-const positions = () => ({story:chapters,logical:starts,physical:chip[depth]})[view]
+const mnemonics="ADD SUB AND OR XOR SLL SRL SRA SLT SLTU ADDI ANDI ORI XORI SLLI SRLI SRAI SLTI SLTIU LUI AUIPC LB LBU LH LHU LW SB SH SW BEQ BNE BLT BGE BLTU BGEU JAL JALR FENCE ECALL EBREAK".split(" ")
+const groups=[[10,"寄存器运算"],[19,"立即数运算"],[21,"高位立即数"],[26,"加载"],[29,"存储"],[35,"条件分支"],[37,"跳转与链接"],[38,"访存排序"],[40,"精确异常"]]
+const instructionTimes=mnemonics.map((_,i)=>6*i)
+const duration = () => ({isa:240,story:145,logical:109,physical:66})[view]
+const positions = () => ({isa:instructionTimes,story:chapters,logical:starts,physical:chip[depth]})[view]
 const version = time => time < 31 ? 6 : 7
 const find = (list, time) => list.findLastIndex(x => x <= time+1e-6)
 // HTMLMediaElement reports second fractions rounded to microseconds.
@@ -225,6 +231,14 @@ function controls(){
   el("next").disabled=frame()===duration()*fps-1
 }
 function describe(t){
+  if(view==="isa"){
+    const title=groups.find(([end])=>active<end)[1]
+    const note=active>=38 ? "EX 在第 6 拍检测到异常，第 9 拍报告原因 "+(active===38?11:3)+"。触发指令不提交。" :
+        active>=26 && active<29 ? "写使能的最低位对应最低字节，未选中的字节保持原值。" :
+        active>=29 && active<37 ? "比较预测地址与实际下一地址。IF2 或 IF1 命中正确目标时可减少重新取指的等待。" :
+        "每段选用一条实测指令。上方是逐拍状态，下方汇总该指令执行和提交时的关键数据。"
+    return [note,title+" · "+mnemonics[active]+"  "+pad(active+1)+" / 40"]
+  }
   const special = inserts.find(row => t>=row[0] && t<row[1])
   if(view==="logical") return [detail[active][1],active===0?"六级 / 七级":"分解 "+pad(active)+" / 09"]
   if(view==="story"&&t>=ending)return ["两版加载完成，x28 的 32 个存储位均已更新。","x28 = 0x000000AB"]
@@ -249,9 +263,9 @@ function menu(){
   list.forEach((value,index)=>{
     const row = document.createElement("button")
     row.className="chapter"
-    const name=view==="physical" ? (index ? names[index-1] : (depth===6?"观察台全景":"转至七级")) :
+    const name=view==="isa"?mnemonics[index]:view==="physical" ? (index ? names[index-1] : (depth===6?"观察台全景":"转至七级")) :
                view==="story" && index===0 ? "观察台全景" : detail[index][0]
-    for (const [text,cl] of [[pad(index),"n"],[name,"label"],[clock(value)+(value%1?".5":""),"secs"]]){
+    for (const [text,cl] of [[pad(view==="isa"?index+1:index),"n"],[name,"label"],[clock(value)+(value%1?".5":""),"secs"]]){
       const label=document.createElement("span")
       label.textContent=text
       label.className=cl
@@ -269,7 +283,7 @@ function show(t=movie.currentTime){
   if(view==="physical" && depth!==version(t)){depth=version(t);menu()}
   active=find(positions(),t)
   const key=[view,depth,active,inserts.findIndex(row=>t>=row[0]&&t<row[1]),t>=63,
-    Math.floor((t-chapters[active])/3),macro.findIndex(row=>t>=row[0]&&t<row[1]),t>=ending].join("/")
+    view==="story"?Math.floor((t-chapters[active])/3):0,macro.findIndex(row=>t>=row[0]&&t<row[1]),t>=ending].join("/")
   if(key!==lastKey){
     lastKey=key
     const [note,position]=describe(t)
@@ -278,7 +292,14 @@ function show(t=movie.currentTime){
     el("map").hidden=view!=="logical" || active!==0
     el("rail").hidden=view!=="story" || t<chapters[1] || t>=ending
     Array.from(el("chapters").children).forEach((row,j)=>{
-      if(j===(view==="physical"?active+1:active)) row.setAttribute("aria-current","step")
+      if(j===(view==="physical"?active+1:active)){
+        const changed=!row.hasAttribute("aria-current")
+        row.setAttribute("aria-current","step")
+        if(changed&&view==="isa"){
+          const list=el("chapters"), box=row.getBoundingClientRect(), outer=list.getBoundingClientRect()
+          if(box.top<outer.top||box.bottom>outer.bottom)list.scrollTop+=box.top-outer.top-outer.height/2+box.height/2
+        }
+      }
       else row.removeAttribute("aria-current")
     })
   }
@@ -298,17 +319,19 @@ function source(mode){
   depth=6
   looping=false
   set("repeat",false)
-  for(const id of ["story","logical","physical"])set(id,id===view)
+  for(const id of ["isa","story","logical","physical"])set(id,id===view)
+  document.body.classList.toggle("isa",view==="isa")
+  el("subject").textContent=view==="isa"?"RV32I · 40 条指令":"0x2080 · lw x28, 4(x29)"
   document.body.classList.toggle("logic",view==="logical")
-  el("section").textContent=({logical:"分解动画",physical:"执行顺序",story:"影片章节"})[view]
+  el("section").textContent=({isa:"按指令选择",logical:"分解动画",physical:"执行顺序",story:"影片章节"})[view]
   el("versions").hidden=view!=="physical"
   el("total").hidden=view==="physical"
   el("total").textContent=clock(duration())
   el("error").hidden=true
-  el("legend").textContent=({logical:"黑底标出当前模块。两行按取指后的相对拍数对齐。",
+  el("legend").textContent=({isa:"每条指令 6 秒。周期号取自各自的测试程序，可逐帧查看或循环播放当前指令。",logical:"黑底标出当前模块。两行按取指后的相对拍数对齐。",
     physical:"青色表示 0，金色表示 1。观察台为三维示意，网络位置取自布线结果。",
     story:"点击影片底部的编号可切换章节。青色表示逻辑 0，金色表示逻辑 1。"})[view]
-  movie.src=({story:"media/story.mp4",logical:"media/execution.mp4",physical:"media/chip.mp4"})[view]
+  movie.src=({isa:"media/rv32i.mp4",story:"media/story.mp4",logical:"media/execution.mp4",physical:"media/chip.mp4"})[view]
   movie.defaultPlaybackRate=Number(el("rate").value)
   seek.max=duration()*fps-1
   menu()
@@ -354,7 +377,7 @@ el("repeat").onclick=()=>{looping=!looping;loopRange=rangeOf(movie.currentTime);
 el("rate").onchange=()=>{movie.playbackRate=Number(el("rate").value)}
 el("six").onclick=()=>switchDepth(6)
 el("seven").onclick=()=>switchDepth(7)
-for(const id of ["story","logical","physical"])el(id).onclick=()=>source(id)
+for(const id of ["isa","story","logical","physical"])el(id).onclick=()=>source(id)
 for(let k=1;k<=9;k++){
   const btn=document.createElement("button")
   btn.title=detail[k][0]
@@ -372,7 +395,10 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"){e.preventDefault();el("prev").click()}
   if(e.key==="ArrowRight"){e.preventDefault();el("next").click()}
 })
-source(location.hash==="#logic"?"logical":location.hash==="#physical"?"physical":"story")
+const selected=mnemonics.indexOf(location.hash.slice(1).toUpperCase())
+source(location.hash==="#logic"?"logical":location.hash==="#physical"?"physical":
+  location.hash==="#story"||/^#stage-[1-9]$/.test(location.hash)?"story":"isa")
+if(selected>0)movie.addEventListener("loadedmetadata",()=>jump(instructionTimes[selected]),{once:true})
 if(/^#stage-[1-9]$/.test(location.hash)){
   const id=Number(location.hash.at(-1))
   movie.addEventListener("loadedmetadata",()=>jump(chapters[id]),{once:true})

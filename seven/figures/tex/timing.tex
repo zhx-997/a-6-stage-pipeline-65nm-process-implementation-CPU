@@ -6,22 +6,23 @@
   dim/.style={{Stealth[length=4pt]}-{Stealth[length=4pt]}}]
   % Scale 40 pt/ns. The input delay is already included in the arrival time.
   \draw[draw=portDelay,fill=portDelay!19] (0,0) rectangle (80,26);
-  \draw[draw=coreDelay,fill=coreDelay!15] (80,0) rectangle (390.1828,26);
+  \draw[draw=coreDelay,fill=coreDelay!15] (80,0) rectangle (438.7404,26);
   \draw[draw=portDelay,fill=portDelay!19] (450,0) rectangle (500,26);
   \node at (40,13) {Input};
-  \node at (235,13) {\texttt{dm\_rdata[28]} $\longrightarrow$ \texttt{im\_read}};
+  \node at (248,13) {\texttt{dm\_rdata[23]} $\longrightarrow$ \texttt{im\_read}};
   \node at (475,13) {Out + $U$};
-  \foreach \xx/\vv in {0/0,80/2.00,390.1828/9.75457,450/11.25,500/12.50}{
+  \foreach \xx/\vv in {0/0,80/2.00,500/12.50}{
      \draw (\xx,0)--(\xx,-6);
      \node[below] at (\xx,-7) {\vv};
   }
-  \draw[draw=setupSlack,fill=setupSlack!13,line width=.8pt,dashed] (390.1828,0) rectangle (450,26);
-  \node[setupSlack] at (420,13) {Slack};
-  \draw[dim] (0,43)--node[fill=white,inner sep=2pt] {Data arrival time $=9.75457$ ns} (390.1828,43);
-  \draw[dim,setupSlack] (390.1828,43)--(450,43);
-  \node[above,setupSlack] at (420,45) {$1.49543$ ns};
+  \draw (438.7404,0)--++(0,-6) node[below left]{10.96851};
+  \draw (450,0)--++(0,-6) node[below right]{11.25};
+  \draw[draw=setupSlack,fill=setupSlack!28,line width=.8pt] (438.7404,0) rectangle (450,26);
+  \draw[dim] (0,43)--node[fill=white,inner sep=2pt] {Data arrival time $=10.96851$ ns} (438.7404,43);
+  \draw[dim,setupSlack] (438.7404,43)--(450,43);
+  \node[above,setupSlack] at (442,49) {Slack $=0.281485$ ns};
   \draw[dim] (0,-37)--node[fill=white,inner sep=2pt] {Data required time $=11.25$ ns} (450,-37);
-  \foreach \xx in {0,390.1828,450}{\draw[thin,dotted] (\xx,27)--(\xx,50);}
+  \foreach \xx in {0,438.7404,450}{\draw[thin,dotted] (\xx,27)--(\xx,50);}
   \foreach \xx in {0,450}{\draw[thin,dotted] (\xx,-24)--(\xx,-42);}
   \node[right] at (518,-14) {$t$/ns};
 \end{tikzpicture}

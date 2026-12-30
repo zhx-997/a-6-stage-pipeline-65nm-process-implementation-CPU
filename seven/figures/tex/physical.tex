@@ -1,7 +1,7 @@
 \begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\fontsize{11.5}{13}\selectfont]
   \node[inner sep=0pt,anchor=south west] at (0,0) {\includegraphics[width=208pt]{build/cells.pdf}};
   \draw (0,0) rectangle (208,208);
-  \draw[{Stealth[length=3.6pt]}-{Stealth[length=3.6pt]}] (0,-13)--node[fill=white] {$506.695\,\mu$m} (208,-13);
+  \draw[{Stealth[length=3.6pt]}-{Stealth[length=3.6pt]}] (0,-13)--node[fill=white] {$517.985\,\mu$m} (208,-13);
   \foreach \x in {0,208}{\draw[thin] (\x,-2)--(\x,-17);}
   \node[anchor=west] at (232,193) {\textit{riscv7} \quad SKY130HD};
   \draw[line width=.8pt] (235,173)--(512,173);
@@ -9,7 +9,7 @@
   \node[anchor=east] at (432,158) {Count};
   \node[anchor=east] at (513,158) {Area ($\mu$m$^2$)};
   \draw[thin] (235,145)--(512,145);
-  \foreach \y/\classkey/\type/\cnt/\area in {128/seq/Sequential/{2,178}/{60,042.6},103/logic/Logic and buffers/{5,373}/{51,184.1},78/tap/Taps and diodes/{3,360}/{4,219.0}}{
+  \foreach \y/\classkey/\type/\cnt/\area in {128/seq/Sequential/{2,213}/{60,722.0},103/logic/Logic and buffers/{5,964}/{55,852.3},78/tap/Taps and diodes/{3,558}/{4,483.0}}{
     \node[inner sep=0pt] at (244.5,\y) {\includegraphics[width=9pt]{build/key-\classkey.pdf}};
     \node[anchor=west] at (254,\y) {\type};
     \node[anchor=east] at (432,\y) {\cnt};
@@ -17,38 +17,39 @@
   }
   \draw[thin] (235,62)--(512,62);
   \node[anchor=west] at (237,46) {Total (excl. fillers)};
-  \node[anchor=east] at (432,46) {10,911};
-  \node[anchor=east] at (513,46) {115,445.7};
+  \node[anchor=east] at (432,46) {11,735};
+  \node[anchor=east] at (513,46) {121,057.4};
   \draw[line width=.8pt] (235,31)--(512,31);
-  \node[anchor=west] at (232,9) {Core utilization: 45.75\%};
+  \node[anchor=west] at (232,9) {Core utilization: 45.71\%};
 \end{tikzpicture}
 
 \begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\fontsize{11.5}{13}\selectfont]
   \node[inner sep=0pt,anchor=south west] at (0,0) {\includegraphics[width=208pt]{build/drop.pdf}};
   \draw (0,0) rectangle (208,208);
-  \draw[white,line width=2.1pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
-  \draw[red,line width=1.1pt] ({247.48/506.695*208},{254.32/506.695*208}) circle (5.7pt);
+  \foreach \xx/\yy in {144.90/360.40,441.14/422.96}{
+    \draw[white,line width=2.1pt] ({\xx/517.985*208},{\yy/517.985*208}) circle (5.7pt);
+    \draw[red,line width=1.1pt] ({\xx/517.985*208},{\yy/517.985*208}) circle (5.7pt);}
   \foreach \t in {0,100,200,300,400,500}{
-   \draw ({\t/506.695*208},0)--++(0,-3)node[below]{\t};
-   \draw (0,{\t/506.695*208})--++(-3,0)node[left]{\t};
+   \draw ({\t/517.985*208},0)--++(0,-3)node[below]{\t};
+   \draw (0,{\t/517.985*208})--++(-3,0)node[left]{\t};
   }
   \node at (104,-27) {$x$ ($\mu$m)};
   \node[rotate=90] at (-37,104) {$y$ ($\mu$m)};
   \node[anchor=west] at (240,192) {Maximum static voltage drop per bin};
   \node[inner sep=0pt,anchor=south west] at (244,159) {\includegraphics[width=240pt]{build/drop-scale.pdf}};
   \draw (244,159) rectangle (484,169);
-  \foreach \k in {0,...,4}{
-    \pgfmathtruncatemacro{\tick}{90*\k}
-    \draw (244+60*\k,159)--++(0,-3)node[below]{\tick};
+  \foreach \k in {0,...,5}{
+    \pgfmathtruncatemacro{\tick}{50*\k}
+    \draw (244+48*\k,159)--++(0,-3)node[below]{\tick};
   }
   \node at (505,164) {$\mu$V};
   \draw[line width=.8pt] (244,127)--(487,127);
-  \foreach \y/\s/\value in {111/Median/29,89/95th percentile/84,67/Maximum/333}{
+  \foreach \y/\s/\value in {111/Median/30,89/95th percentile/86,67/Maximum/250}{
      \node[anchor=west] at (243,\y) {\s};
      \node[anchor=east] at (488,\y) {\value\,$\mu$V};
   }
   \draw[line width=.8pt] (244,51)--(487,51);
   \draw[red,line width=.9pt] (250,28) circle(4.3pt);
-  \node[anchor=west] at (261,28) {Peak at $(247.48,254.32)\,\mu$m};
-  \node[anchor=west] at (240,5) {Minimum supply: 1.799667 V};
+  \node[anchor=west] at (261,28) {Two instances at maximum drop};
+  \node[anchor=west] at (240,5) {Minimum supply: 1.799750 V};
 \end{tikzpicture}

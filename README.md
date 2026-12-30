@@ -1,5 +1,7 @@
 # CPU117 六级与七级 RISC-V 处理器
 
+[七级设计报告 · 53 页 Word](docs/CPU117-seven-stage.docx)　[40 条指令回放 · 4 分钟](docs/animation/media/rv32i.mp4?raw=true)　[按指令选播](docs/animation/README.md)　[LaTeX 独立编译包](docs/CPU117-LaTeX.zip)
+
 <picture>
   <source media="(max-width: 700px) and (prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip-compact.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/chip.png">
@@ -16,7 +18,16 @@ CPU117 是为第十届全国大学生集成电路创新创业大赛“叩持”�
 
 **从取指到写回。** 赛题程序在 `0x2080` 执行 `lw x28, 4(x29)`。处理器从 `x29` 读出基址 76，加上偏移量 4，得到字节地址 `0x50`。先前的 `sw x27, 4(x29)` 已将 171 写入此处。本次加载把 171 送到两个位置，一路前递给紧随其后的分支指令，另一路在写回上升沿写入 `x28`。
 
-观察台为三维示意。导线、过孔与寄存器位置取自两版核心各自的布线结果。六级参赛工艺为 TSMC 65 nm LP，动画使用 Nangate45 示例库重新实现的核心。七级动画取自原七级版 `af809aa` 的 SKY130 HD 版图。当前版本执行这条 LW 的逐拍结果相同。
+观察台为三维示意。导线、过孔与寄存器位置取自两版核心各自的布线结果。六级参赛工艺为 TSMC 65 nm LP，动画使用 Nangate45 示例库重新实现的核心。七级动画使用 [40 条指令版的 SKY130 HD 版图](seven/results/rv32i/metrics.json)，边长 517.985 µm。
+
+## 七级 RV32I 指令回放
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/animation/media/rv32i.svg">
+  <img src="docs/animation/media/rv32i.gif" width="100%" alt="从 40 条指令中节选 SLT、SLTU、LB、LBU、SH、BEQ、ECALL、EBREAK。金色标出当前指令的位置。">
+</picture>
+
+[完整影片](docs/animation/media/rv32i.mp4?raw=true)每条指令 6 秒。各段取自独立的仿真样例，金色标出被跟踪的 PC。第 2 分 42 秒，SH 直接接收上一条 LBU 的数据，以 `1100` 写使能更新高半字。第 2 分 54 秒，BEQ 复用 IF2 已经返回的指令。末两段分别演示 ECALL 与 EBREAK。[逐拍记录](docs/animation/geometry/rv32i.json) · [选播说明](docs/animation/README.md#七级指令回放)
 
 <a name="architecture"></a>
 
@@ -302,7 +313,7 @@ MEM2 收到的 171 同时送往 MEM2/WB 寄存器和 EX 的前递选择器。BEQ
 
 `main` 包含两版源码和对照测试。`competition-6stage` 保留六级参赛版。两版仿真顶层同名，需分别编译。
 
-**设计资料**　[六级参赛报告](docs/design_report.pdf)　[当前七级接口与验证](seven/README.md)　[原七级报告（Word）](docs/CPU117-seven-stage.docx)　[原报告 LaTeX 源稿](docs/CPU117-seven-stage.tex)　[原报告独立编译包](docs/CPU117-LaTeX.zip)
+**设计资料**　[六级参赛报告](docs/design_report.pdf)　[七级接口与验证](seven/README.md)　[七级设计报告（Word）](docs/CPU117-seven-stage.docx)　[LaTeX 源稿](docs/CPU117-seven-stage.tex)　[独立编译包](docs/CPU117-LaTeX.zip)　[OpenROAD 工程视图](docs/eda)
 
 ## 流水线架构
 
@@ -380,18 +391,18 @@ MEM2 收到的 171 同时送往 MEM2/WB 寄存器和 EX 的前递选择器。BEQ
 
 两版的工艺、存储器边界与时序分析阶段不同。评估取指分级本身对频率的影响，需要在相同条件下重新实现两版设计。
 
-### 原七级核心的局部布线
+### 七级核心的局部布线
 
-以下动画和压降数值来自 [`af809aa` 的物理结果](seven/results/metrics.json)。[当前七级版的综合与时序](seven/README.md#布线后静态时序)按同一工艺角、时钟周期和端口预算单独计算。
+以下动画使用[七级 RV32I 版](seven/results/rv32i/metrics.json)的 GDS 和赛题活动下的供电分析结果。左图按实例配对电源与地端电压，右图逐层展开左侧峰值附近的互连。
 
 <picture>
   <source media="(max-width: 700px)" srcset="seven/figures/metal-compact.gif">
   <img src="seven/figures/metal.gif" alt="七级核心的静态压降分布，放大峰值位置周围 40 × 24 微米的五层金属互连及过孔">
 </picture>
 
-**最大静态压降为 333 µV，最低有效供电为 1.799667 V。** 压降图按 40 × 40 个网格分别取最大值。白框对应放大的 40 µm × 24 µm 窗口，中心十字标出峰值单元两供电端口的中点 `(247.48, 254.32) µm`。局部布线图逐层显示最终 GDS 中的五层金属及层间过孔，压降分布保持不变。
+**最大静态压降为 250 µV，最低有效供电为 1.799750 V。** 压降图按 40 × 40 个网格分别取最大值。[两处并列峰值](seven/figures/supply.svg)位于 `(144.90, 360.40) µm` 和 `(441.14, 422.96) µm`。动画放大前者周围 40 µm × 24 µm 的窗口，依次显示五层金属及层间过孔。
 
-原七级核心在 1.80 V、25 °C 典型工艺角下，提取互连寄生参数后的最小建立裕量为 +1.49543 ns，最小保持裕量为 +0.212162 ns。设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）的 115 对电路全部匹配。
+KLayout 设计规则检查（DRC）为 0 项违规，版图与网表一致性检查（LVS）的 116 对电路全部匹配。[最差时序路径](docs/eda/final_worst_path.png) · [时钟树](docs/eda/cts_default_clk_layout.png) · [最终布线](docs/eda/final_routing.png)
 
 ## 六级模块与信号
 

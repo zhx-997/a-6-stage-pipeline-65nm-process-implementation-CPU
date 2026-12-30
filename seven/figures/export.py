@@ -5,7 +5,7 @@ import pymupdf
 HERE = Path(__file__).resolve().parent
 ORDER = ("pipeline","fetch","immediate","add","bypass","stores","load-branch",
          "exit","jump","retarget","drain","load-path","prediction","timing",
-         "placement","supply")
+         "placement","supply","ori","copy","short","ecall","ebreak")
 
 if __name__ == "__main__":
     with pymupdf.open(HERE/"build/figures.pdf") as document:

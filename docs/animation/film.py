@@ -199,10 +199,10 @@ def local_frame(p, run, shot):
 
 def wide_frame(p, shot, run):
     if shot == "stage":
-        title = "CPU117  ·  六级与七级流水线"
+        title = "CPU117  ·  六级与七级流水线     /     七级 RV32I 40 条指令"
         sub = f"{run.assembly}    /    PC = 0x{run.pc:04X}"
     elif shot == "transfer":
-        title = "七级流水线"
+        title = "七级流水线  ·  RV32I 40 条指令"
         sub = "IF1 发出请求，IF2 配对指令和 PC"
     elif shot == "pair":
         title = f"两版均写入 x{run.dst}"

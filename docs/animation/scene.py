@@ -180,6 +180,8 @@ def die(depth, black, steel, marking):
             slab("Fiducial", (px, py-j*.063, .231), (.009, .133, .001), marking)
             slab("Fiducial", (px-i*.063, py, .231), (.133, .009, .001), marking)
     lettering("0"+str(depth), (x, y-r-.34, .232), .224, marking)
+    if depth == 7:
+        lettering("RV32I   /   40", (x+.85, y-r-.34, .232), .105, marking)
     for i in (-1, 1):
         slab("Index", (x+i*.33, y-r-.34, .2315), (.18, .008, .001), steel)
 
@@ -347,9 +349,8 @@ def build_metal(name):
         level = rows[rows[:, 6] == n]
         clear = level[level[:, 7] == 0]
         selected = level[level[:, 7] == 1]
-        # In the address section strip away other M4 tracks and their V3s.
-        # The routed M3 landscape and the selected via remain in place.
-        if len(clear) and not (name == "address" and n in (5, 6)):
+        # Reveal the selected M2-to-M3 via under the address track.
+        if len(clear) and not (name == "address" and n in (3, 4)):
             gray = .43 if n%2 else .19+.12*n/(2*cut.metal-2)
             finish = shader(f"Layer {n}", gray, .88, .20 if n%2 else .279)
             boxes(f"Layer {n}", clear, finish, unit*.004)
@@ -399,9 +400,9 @@ def view(cam, shot, t, live):
     elif shot == "fetch":
         camera_pose(cam, (-.18, .56-.51*u, 1.93-.41*u), 51+25*u, 26-11*u, 5.9-1.65*u, .54, 80)
     elif shot == "address":
-        camera_pose(cam, (-2+1.56*u, -.31*u, 3.44+.52*u), 159-34*u, 49-27*u, 13.5-6.5*u, .44, 82)
+        camera_pose(cam, (1.8-1.40*u, .26*u, 2.75+.19*u), 159-34*u, 49-24*u, 13.5-6.5*u, .52, 82)
     elif shot == "return":
-        camera_pose(cam, (.26+.55*u, -3.64+3.69*u, 2.69+.32*u), 32+25*u, 54-22*u, 14.8-8.73*u, .52, 78)
+        camera_pose(cam, (.18-.19*u, 3.64-3.69*u, 2.21-.22*u), 32+25*u, 54-22*u, 14.8-8.73*u, .52, 78)
     for i, emission in enumerate(live):
         phase = i/(len(live)-1)
         emission.default_value = .54+4.3*math.exp(-((t*1.52-.22-phase)/.22)**2)

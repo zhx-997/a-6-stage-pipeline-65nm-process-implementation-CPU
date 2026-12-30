@@ -16,8 +16,8 @@ class Cut:
 # Centers lie on routed paths. Coordinates, half-widths and heights are in µm.
 CUTS = {
     "fetch": Cut(6, 0, 5, "U_IM_addr[5]", 6, 68.695, 176.190, 12.0),
-    "address": Cut(7, 4, 4, "net70", 4, 251.620, 262.140, 24.0),
-    "return": Cut(7, 5, 7, "net30", 3, 255.530, 13.940, 13.8),
+    "address": Cut(7, 4, 4, "net70", 3, 225.630, 202.300, 24.0),
+    "return": Cut(7, 5, 7, "net30", 2, 315.790, 15.810, 13.8),
 }
 
 FPS = 24

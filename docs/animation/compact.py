@@ -97,7 +97,7 @@ def compact_frame(book, folder, index, local):
     else:
         r = run(6 if part.shot == "stage" else 7)
         heading, line, caption = {
-            "stage": ("六级与七级流水线", "同一条加载指令", "左侧六级核心，右侧七级核心"),
+            "stage": ("六级与七级流水线", "同一条加载指令", "右侧七级核心支持 40 条 RV32I 指令"),
             "transfer": ("七级同步取指", "IF1 发出取指请求", "IF2 将返回的指令字与 PC 配对"),
             "pair": ("两版写回结果", f"x{r.dst} = 0x{r.result:08X}", "第 7、5、3、1、0 位为 1"),
         }[part.shot]

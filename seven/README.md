@@ -6,7 +6,14 @@ CPU117 七级版支持 [RV32I 基础整数指令集的 40 条指令](#指令集�
 
 [处理器核](rtl/riscv7.sv)　[仿真顶层](sim/riscv.sv)　[处理器接口](#处理器接口)　[测试结果](results/rv32i)　[六级与七级对照](../README.md)
 
-原七级版的[技术文档（Word）](../docs/CPU117-seven-stage.docx)、[LaTeX 源稿](../docs/CPU117-seven-stage.tex)、[独立编译包](../docs/CPU117-LaTeX.zip)和版图动画对应提交 `af809aa`。本页按当前 RTL 说明接口与行为。
+[设计报告（Word，53 页）](../docs/CPU117-seven-stage.docx) · [LaTeX 源稿](../docs/CPU117-seven-stage.tex) · [独立编译包](../docs/CPU117-LaTeX.zip) · [40 条指令回放](../docs/animation/media/rv32i.mp4?raw=true) · [OpenROAD 原始视图](../docs/eda)
+
+报告与动画使用 `9e6cf89` 的 RTL 和布线数据。报告按集创赛技术文档的八章结构编排，第 6、7 页列出编码，第 28 至 34 页对照波形和数据通路，第 38 至 52 页给出布局、时钟树、布线、时序与功耗分析。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="../docs/animation/media/rv32i.svg">
+  <img src="../docs/animation/media/rv32i.gif" width="100%" alt="七级 40 条 RV32I 指令逐拍回放，节选八条比较、访存、分支和系统指令。">
+</picture>
 
 **动画与数据**　[单条 LW](#单条加载指令的执行过程) · [片上走线](../README.md#一条-lw-指令的片上走线) · [加载前递](#加载相关时序) · [分支恢复](#两版分支恢复时序) · [局部布线](#峰值单元的局部布线) · [离线回放](../docs/CPU117-LW.zip) · [生成动画](#生成-readme-动画)
 
@@ -143,7 +150,7 @@ addi x2, x2, -1
 sw   x2, 12(x0)
 ```
 
-[原七级版的前递波形](figures/bypass.svg)显示连续三次写入 `x2` 的选择过程。两版在第 6、7 拍的选择和写入相同。当前版本中紧随 LW 的第二条 SW 在第 8 拍进入 EX，第 9 拍通过 MEM2 取得写数据。
+[前递波形](figures/bypass.svg)显示连续三次写入 `x2` 的选择过程。紧随 LW 的第二条 SW 在第 8 拍进入 EX，第 9 拍通过 MEM2 取得写数据。[字节选择与存储前递](figures/copy.svg)
 
 在 `bypass` 测试的第 6 拍，三路候选值依次为 −3、−2、−1。`sel_b=0001` 选中 MEM1 的 −3，由 `m_data` 锁存。第 7 拍，数据口向字节地址 12 写入 `0xFFFFFFFD`。偏移量 12 参与地址计算，前递值作为存储数据。
 
@@ -359,14 +366,14 @@ OpenSTA 使用布线后网表执行赛题程序产生的 7.425 µs 零延迟波�
 
 ### 峰值单元的局部布线
 
-以下动画与[时序示意](figures/timing.svg)、[单元布局](figures/placement.svg)、[静态压降分布](figures/supply.svg)均取自[原七级核心](results/metrics.json)，对应 20 条指令版本。
+以下动画与[时序示意](figures/timing.svg)、[单元布局](figures/placement.svg)、[静态压降分布](figures/supply.svg)均取自[七级 RV32I 版](results/rv32i/metrics.json)。
 
 <picture>
   <source media="(max-width: 700px)" srcset="figures/metal-compact.gif">
   <img src="figures/metal.gif" alt="静态压降峰值周围的 40 × 24 微米区域，依次隐藏并恢复五层金属和相邻层间的过孔">
 </picture>
 
-供电分析中，最低有效供电单元的 VDD、VSS 端口坐标中点为 `(247.48, 254.32) µm`。局部布线图以该点为中心，从 `6_final.gds` 截取宽 40 µm、高 24 µm 的区域。两图均以版图左下角为坐标原点，横轴向右、纵轴向上。
+两处最低有效供电单元的 VDD、VSS 端口中点分别为 `(144.90, 360.40) µm` 和 `(441.14, 422.96) µm`。局部布线图以前者为中心，从 `6_final.gds` 截取宽 40 µm、高 24 µm 的区域。坐标原点在版图左下角，横轴向右、纵轴向上。
 
 局部布线图上方标出当前显示的金属层范围，白色方块为可见金属层之间的过孔。切换可见层时，压降图保持不变。金属层与过孔按 [SKY130 图层定义](https://skywater-pdk.readthedocs.io/en/main/rules/layers.html)选取，分别使用 `68/20` 至 `72/20` 和 `68/44` 至 `71/44`。
 
@@ -399,7 +406,7 @@ bash seven/flow/postroute.sh
 
 ## 7. 技术文档与插图
 
-原七级版技术报告、版图插图和动画使用原版的 GDS、波形及电压表。复现原图请使用对应版本的工程包。当前 RTL 的 `bypass`、`retarget` 周期已变化，重新提取波形时请在独立副本执行 `draw.py`。
+图稿包括 34 幅矢量图和 10 张 OpenROAD 导出视图。并排的工程视图各自保留独立图片。模块端口来自 Yosys，指令时序来自 Icarus Verilog。重新提取波形时请在独立副本执行，保留功耗估计所用的门级 VCD。
 
 ### 编译 LaTeX 稿件和插图
 
@@ -411,15 +418,16 @@ bash seven/flow/postroute.sh
 set -e
 python3 -m pip install numpy matplotlib PyMuPDF
 python3 seven/figures/physical.py
+python3 seven/figures/evidence.py
 cd seven/figures
 pdflatex -halt-on-error -output-directory=build figures.tex
 python3 export.py
 cd ../../docs
 mkdir -p build
-xelatex -halt-on-error -output-directory=build CPU117-seven-stage.tex
+for pass in 1 2 3; do xelatex -halt-on-error -output-directory=build CPU117-seven-stage.tex; done
 ```
 
-[`figures.tex`](figures/figures.tex) 排版 16 幅图，正文按页引用矢量图。[导出脚本](figures/export.py) 生成 README 中的 SVG。
+[`figures.tex`](figures/figures.tex) 排版 21 幅流水线、波形和物理分析图。[导出脚本](figures/export.py) 生成对应 SVG。[`evidence.py`](figures/evidence.py) 使用端口清单和指令记录生成其余 13 幅模块图和通路图。
 
 ### 从原始数据重绘
 
@@ -430,9 +438,12 @@ set -e
 python3 -m pip install vcdvcd==2.6.0
 python3 seven/test/run.py
 python3 seven/figures/draw.py
+python3 docs/animation/rv32i_trace.py
+yosys -p 'read_verilog -sv seven/rtl/decode.sv seven/rtl/execute.sv seven/rtl/memory.sv seven/rtl/predictor.sv seven/rtl/regfile.sv seven/rtl/riscv7.sv; hierarchy -check -top riscv7; proc; opt_clean; check -assert; write_json build/core.json'
+python3 seven/figures/evidence.py --design build/core.json
 ```
 
-[`physical.py`](figures/physical.py) 根据七级 GDS 和对应的电压表重新提取物理数据。脚本检查版图校验值、实例数和放置面积，输入须与 [归档指标](results/metrics.json) 对应。更新 CSV 后，重新编译插图和正文。
+[`physical.py`](figures/physical.py) 根据七级 GDS 和对应的电压表重新提取物理数据。脚本检查版图校验值、实例数和放置面积，输入须与 [RV32I 实现指标](results/rv32i/metrics.json) 对应。更新 CSV 后，重新编译插图和正文。
 
 ```sh
 set -e

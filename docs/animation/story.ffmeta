@@ -3,7 +3,7 @@
 TIMEBASE=1/1000
 START=0
 END=5000
-title=CPU117 · 一条加载指令
+title=CPU117 · 六级与七级 RV32I 40 条指令版的加载对照
 [CHAPTER]
 TIMEBASE=1/1000
 START=5000

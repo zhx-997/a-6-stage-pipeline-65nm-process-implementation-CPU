@@ -23,7 +23,7 @@ PX = 15  # SVG units per micrometre in the enlarged window
 
 
 def source_data(gds):
-    metrics=json.loads((HERE.parent/"results/metrics.json").read_text(encoding="utf-8"))
+    metrics=json.loads((HERE.parent/"results/rv32i/metrics.json").read_text(encoding="utf-8"))
     if sha256(gds.read_bytes()).hexdigest()!=metrics["sha256"]["6_final.gds"]:
         raise ValueError("Expected the archived seven-stage GDS")
     top,=gdstk.read_gds(str(gds)).top_level()
@@ -45,7 +45,8 @@ def source_data(gds):
     if vdd.keys()!=vss.keys():
         raise ValueError("Mismatched supply instances")
     supply={k:value[0]-vss[k][0] for k,value in vdd.items()}
-    low=min(supply,key=supply.get)
+    # The two equal minima are reported to one microvolt. Show the western one.
+    low=min(supply,key=lambda k:(round(supply[k],6),vdd[k][1]))
     peak=round((1.8-supply[low])*1e6)
     x,y=((a+b)/2 for a,b in zip(vdd[low][1:],vss[low][1:]))
     drop=np.loadtxt(HERE/"data/drop.csv",delimiter=",",dtype=int)
@@ -100,7 +101,7 @@ def overview(grid,die,x,y):
     size=SIDE/40
     for (j,i),value in np.ndenumerate(grid):
         origin=(LEFT+i*size,TOP+(39-j)*size)
-        group.add(doc.rect(origin,(size+.14,size+.14),fill=to_hex(color(value/360))))
+        group.add(doc.rect(origin,(size+.14,size+.14),fill=to_hex(color(value/250))))
     for i in range(256):
         group.add(doc.rect((LEFT+i*SIDE/256,TOP+SIDE+19),(SIDE/256+.6,12),
                            fill=to_hex(color((i+.5)/256))))
@@ -124,11 +125,11 @@ def layer_view(data,metal,level,progress):
         p.line(ray,LIGHT,1.3,"5 3")
     p.box(cx-w/2,cy-h/2,w,h,"none",BG,4)
     p.box(cx-w/2,cy-h/2,w,h,"none",WHITE,2)
-    for i in range(5):
-        px=LEFT+i*SIDE/4
+    for i in range(6):
+        px=LEFT+i*SIDE/5
         p.line([(px,TOP+SIDE+31),(px,TOP+SIDE+35)],LIGHT,1)
-        p.text(px,TOP+SIDE+49,i*90,
-               17,LIGHT,MONO,("start","middle","middle","middle","end")[i])
+        p.text(px,TOP+SIDE+49,i*50,
+               17,LIGHT,MONO,("start","middle","middle","middle","middle","end")[i])
 
     window(p,metal,level,progress,RIGHT,TOP,W)
     legend(p,level,RIGHT,470,104,18)
@@ -189,8 +190,8 @@ def compact_view(data,metal,level,progress,x,y):
     for ink,pen in [(BG,3.8),(WHITE,2)]:
         p.box(20+(cx-LEFT-w/2)*240/SIDE,57+(cy-TOP-h/2)*240/SIDE,
               w*240/SIDE,h*240/SIDE,"none",ink,pen)
-    for i in range(5):
-        p.text(20+i*60,335,90*i,16,LIGHT,MONO,("start","middle","middle","middle","end")[i])
+    for i in range(6):
+        p.text(20+i*48,335,50*i,16,LIGHT,MONO,("start","middle","middle","middle","middle","end")[i])
     p.text(286,80,"最大静态压降",18,LIGHT,anchor="start")
     p.text(286,118,f"{peak} µV",28,METALS[4],MONO,"start",True)
     p.line([(286,151),(458,151)],"#587181")
